@@ -1,5 +1,6 @@
 dist/
 .astro/
+.ddev/
 docs/
 playwright-report/
 test-results/
