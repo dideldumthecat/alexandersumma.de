@@ -21,15 +21,7 @@ for (const lang of langs) {
         await page.evaluate(() => document.fonts.ready);
         await expectOnGrid(
           page,
-          [
-            '.photo',
-            '.card:not(.inverted)',
-            '.card.inverted',
-            '.card a',
-            'h1',
-            '.subline',
-            '.lead',
-          ],
+          ['.card:not(.inverted)', '.card.inverted', '.card a', 'h1', '.subline', '.lead'],
           [1, 2, 3, 4].map((n) => `.bars span:nth-child(${n})`),
         );
       });
@@ -91,6 +83,20 @@ for (const lang of langs) {
       });
     }
 
+    test('gives the stacked footer links large, separate tap areas', async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 900 });
+      await page.goto(path);
+      const [first, second] = await page.locator('footer a').evaluateAll((links) =>
+        links.map((a) => {
+          const { top, bottom, height } = a.getBoundingClientRect();
+          return { top, bottom, height };
+        }),
+      );
+      expect(first!.height).toBeGreaterThanOrEqual(48);
+      expect(second!.height).toBeGreaterThanOrEqual(48);
+      expect(second!.top).toBeGreaterThanOrEqual(first!.bottom);
+    });
+
     test('contact links lead to the right targets by keyboard', async ({ page, browserName }) => {
       // WebKit on macOS only tabs to links with Alt.
       const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
@@ -106,7 +112,7 @@ for (const lang of langs) {
           document.body.dataset.opened = link.getAttribute('href')!;
         });
       });
-      await page.locator('header a').last().focus();
+      await page.locator('header button:visible').last().focus();
 
       for (const [index, target] of targets.entries()) {
         await page.keyboard.press(tab);

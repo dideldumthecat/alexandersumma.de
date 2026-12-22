@@ -12,6 +12,9 @@ export const en: Copy = {
   moreInfo: 'More about me:',
   getInTouch: 'Get in touch:',
   writeEmail: 'Write an email',
+  toggleTheme: 'Switch color theme',
+  enlargePhoto: 'Enlarge photo',
+  close: 'Close',
   languageNav: 'Language',
   legalNav: 'Legal',
 };

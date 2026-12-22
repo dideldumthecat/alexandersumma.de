@@ -10,6 +10,9 @@ export const de = {
   moreInfo: 'Mehr Infos:',
   getInTouch: 'Kontakt aufnehmen:',
   writeEmail: 'E-Mail schreiben',
+  toggleTheme: 'Farbschema wechseln',
+  enlargePhoto: 'Foto vergrößern',
+  close: 'Schließen',
   languageNav: 'Sprache',
   legalNav: 'Rechtliches',
 };

@@ -1,13 +1,15 @@
 :root {
-  --color-surface: #f4f4f4;
-  --color-dot: #d3d3d3;
-  --color-line: #dcdcdc;
-  --color-text-strong: #111111;
-  --color-text: #444444;
-  --color-text-muted: #6b6b6b;
-  --color-card: #ffffff;
-  --color-card-contrast: #111111;
-  --color-on-contrast: #ffffff;
+  color-scheme: light dark;
+
+  --color-surface: light-dark(#f4f4f4, #18191c);
+  --color-dot: light-dark(#d3d3d3, #34363b);
+  --color-line: light-dark(#dcdcdc, #3a3c42);
+  --color-text-strong: light-dark(#111111, #f2f2f2);
+  --color-text: light-dark(#444444, #c8c8c8);
+  --color-text-muted: light-dark(#6b6b6b, #9a9a9a);
+  --color-card: light-dark(#ffffff, #232428);
+  --color-contact: light-dark(#111111, #f2f2f2);
+  --color-on-contact: light-dark(#ffffff, #111111);
   --color-blue: #588df3;
   --color-pink: #ef7fdf;
   --color-amber: #f4bc5a;
@@ -29,7 +31,7 @@
   --font-size-button: 1.0625rem;
   --font-size-hero-min: 1.75rem;
   --font-size-hero-fluid: 9cqi;
-  --font-size-hero-max: 4.5rem;
+  --font-size-hero-max: 5.25rem;
   --line-height-text: var(--unit);
   --line-height-lead-wide: calc(1.5 * var(--unit));
   --line-height-heading: calc(2 * var(--unit));
@@ -38,7 +40,6 @@
   --space-1: var(--unit);
   --space-2: calc(2 * var(--unit));
   --space-4: calc(4 * var(--unit));
-  --header-height: calc(3 * var(--unit));
 
   --gutter: var(--space-1);
   /* Distance of the vertical line from the left content edge. */
@@ -67,6 +68,21 @@
   :root {
     --line-offset: calc(3 * var(--unit));
   }
+}
+
+/* Set by the theme toggle; without it the system setting applies. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Older browsers don't let ::backdrop inherit from the root. */
+:root,
+::backdrop {
+  --color-backdrop: rgb(0 0 0 / 75%);
 }
 
 *,

@@ -1,0 +1,41 @@
+---
+import { themeColors } from '../config';
+---
+
+<script is:inline data-theme-script define:vars={{ themeColors }}>
+  const root = document.documentElement;
+  root.dataset.js = '';
+
+  // Storage can be blocked; the theme then lasts until the next page.
+  const stored = () => {
+    try {
+      return localStorage.getItem('theme');
+    } catch {
+      return null;
+    }
+  };
+
+  const apply = (theme) => {
+    if (!(theme in themeColors)) return;
+    root.dataset.theme = theme;
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+      meta.content = themeColors[theme];
+    }
+  };
+
+  apply(stored());
+  // A page restored from the back/forward cache may be outdated.
+  addEventListener('pageshow', () => apply(stored()));
+
+  addEventListener('click', (event) => {
+    if (!event.target.closest('.theme-toggle')) return;
+    const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    const next = (root.dataset.theme ?? system) === 'dark' ? 'light' : 'dark';
+    apply(next);
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      // Blocked storage.
+    }
+  });
+</script>

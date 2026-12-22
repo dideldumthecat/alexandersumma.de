@@ -43,7 +43,7 @@ for (const { route, path, lang, other } of pages) {
       expect(violations).toEqual([]);
     });
 
-    test('makes no request outside the local origin and runs no scripts', async ({
+    test('makes no request outside the local origin and runs only the theme script', async ({
       page,
       baseURL,
     }) => {
@@ -55,7 +55,8 @@ for (const { route, path, lang, other } of pages) {
 
       expect(requests.filter((r) => !r.url.startsWith(`${baseURL}/`))).toEqual([]);
       expect(requests.filter((r) => r.type === 'script')).toEqual([]);
-      await expect(page.locator('script')).toHaveCount(0);
+      await expect(page.locator('script')).toHaveCount(1);
+      await expect(page.locator('script[data-theme-script]:not([src])')).toHaveCount(1);
     });
 
     test('has no horizontal scrolling at 320 px', async ({ page }) => {
@@ -74,7 +75,12 @@ for (const { route, path, lang, other } of pages) {
           await page.setViewportSize({ width, height: 700 });
           await page.goto(path);
           await page.evaluate(() => document.fonts.ready);
-          await expectOnGrid(page, ['header .content', 'main', 'footer .content']);
+          await expectOnGrid(page, [
+            'header .content',
+            '.portrait-button',
+            'main',
+            'footer .content',
+          ]);
         });
       }
     }
@@ -94,7 +100,9 @@ for (const { route, path, lang, other } of pages) {
         await page.goto(path);
         const link = page.locator('header a, footer a').nth(index);
         const position = await link.evaluate((a) =>
-          [...document.links].indexOf(a as HTMLAnchorElement),
+          [...document.querySelectorAll('a[href], button')]
+            .filter((element) => element.checkVisibility())
+            .indexOf(a),
         );
         for (let i = 0; i <= position; i++) await page.keyboard.press(tab);
         await expect(link).toBeFocused();

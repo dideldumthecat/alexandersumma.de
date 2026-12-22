@@ -78,7 +78,7 @@ const phoneLabel = lang === 'de' ? contact.phone.replace('+49 ', '0') : contact.
 
   .card {
     --card-background: var(--color-card);
-    --card-text: var(--color-card-contrast);
+    --card-text: var(--color-text-strong);
 
     min-width: 0;
     padding: var(--space-1);
@@ -88,8 +88,8 @@ const phoneLabel = lang === 'de' ? contact.phone.replace('+49 ', '0') : contact.
   }
 
   .inverted {
-    --card-background: var(--color-card-contrast);
-    --card-text: var(--color-on-contrast);
+    --card-background: var(--color-contact);
+    --card-text: var(--color-on-contact);
   }
 
   @container (min-width: 36rem) {
@@ -162,7 +162,7 @@ const phoneLabel = lang === 'de' ? contact.phone.replace('+49 ', '0') : contact.
     min-width: 0;
   }
 
-  /* The card colors are swapped for the button on hover. */
+  /* Buttons use the two card colors: outlined or filled, swapped on hover. */
   a {
     display: flex;
     flex-wrap: wrap;
@@ -170,7 +170,7 @@ const phoneLabel = lang === 'de' ? contact.phone.replace('+49 ', '0') : contact.
     justify-content: center;
     column-gap: 0.75rem;
     min-height: var(--space-2);
-    border: 2px solid var(--button-border);
+    border: 2px solid var(--card-text);
     border-radius: var(--radius-card);
     background-color: var(--button-background);
     color: var(--button-text);
@@ -178,13 +178,12 @@ const phoneLabel = lang === 'de' ? contact.phone.replace('+49 ', '0') : contact.
     font-weight: 500;
     overflow-wrap: anywhere;
 
-    --button-background: var(--color-card);
-    --button-text: var(--color-card-contrast);
-    --button-border: var(--color-card-contrast);
+    --button-background: var(--card-background);
+    --button-text: var(--card-text);
 
     &:hover {
-      --button-background: var(--color-card-contrast);
-      --button-text: var(--color-on-contrast);
+      --button-background: var(--card-text);
+      --button-text: var(--card-background);
 
       color: var(--button-text);
       text-decoration: none;
@@ -196,7 +195,13 @@ const phoneLabel = lang === 'de' ? contact.phone.replace('+49 ', '0') : contact.
   }
 
   .inverted a {
-    --button-border: var(--color-on-contrast);
+    --button-background: var(--card-text);
+    --button-text: var(--card-background);
+
+    &:hover {
+      --button-background: var(--card-background);
+      --button-text: var(--card-text);
+    }
   }
 
   /* Only enlarged text gets narrower than this; there the number may wrap. */

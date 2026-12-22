@@ -9,3 +9,6 @@ export const contact = {
   // An empty string hides the WhatsApp button.
   phone: '+49 6109 9667904',
 };
+
+// Browser UI color per theme; matches --color-surface.
+export const themeColors = { light: '#f4f4f4', dark: '#18191c' };

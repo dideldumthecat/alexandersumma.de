@@ -2,6 +2,8 @@
 import { site } from '../config';
 import { copy } from '../copy';
 import { langs, routes, type Lang, type RouteId } from '../routes';
+import Icon from './Icon.astro';
+import Portrait from './Portrait.astro';
 
 interface Props {
   lang: Lang;
@@ -13,29 +15,38 @@ const { lang, route } = Astro.props;
 
 <header>
   <div class="content">
-    <nav aria-label={copy[lang].languageNav}>
-      <ul>
-        {langs.map((target) => (
-          <li>
-            <a
-              href={routes[route][target]}
-              lang={target}
-              hreflang={target}
-              aria-current={target === lang ? 'true' : undefined}
-            >
-              {target.toUpperCase()}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-    {route === 'home' ? (
-      <span class="name">{site.name}</span>
-    ) : (
-      <a class="name" href={routes.home[lang]}>
-        {site.name}
-      </a>
-    )}
+    <div class="tools">
+      <nav aria-label={copy[lang].languageNav}>
+        <ul>
+          {langs.map((target) => (
+            <li>
+              <a
+                href={routes[route][target]}
+                lang={target}
+                hreflang={target}
+                aria-current={target === lang ? 'true' : undefined}
+              >
+                {target.toUpperCase()}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <button type="button" class="theme-toggle" aria-label={copy[lang].toggleTheme}>
+        <Icon name="moon" class="moon" />
+        <Icon name="sun" class="sun" />
+      </button>
+    </div>
+    <div class="identity">
+      {route === 'home' ? (
+        <span class="name">{site.name}</span>
+      ) : (
+        <a class="name" href={routes.home[lang]}>
+          {site.name}
+        </a>
+      )}
+      <Portrait lang={lang} />
+    </div>
   </div>
 </header>
 
@@ -54,13 +65,64 @@ const { lang, route } = Astro.props;
     }
   }
 
+  /* One row: 1 + 2 + 1 units. Wrapped, the tools add a row of 1 unit. */
   .content {
     display: flex;
     flex-wrap: wrap;
-    align-content: center;
+    align-items: center;
     justify-content: flex-end;
     column-gap: var(--space-1);
-    min-height: var(--header-height);
+    padding-block: var(--space-1);
+  }
+
+  .tools,
+  .identity {
+    display: flex;
+    align-items: center;
+    column-gap: var(--space-1);
+  }
+
+  .identity {
+    min-width: 0;
+  }
+
+  .theme-toggle {
+    display: none;
+    place-items: center;
+    width: var(--unit);
+    height: var(--unit);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-text-strong);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-text-strong);
+      outline-offset: 2px;
+    }
+
+    /* Both icons share one cell; the theme makes one of them transparent. */
+    & :global(svg) {
+      grid-area: 1 / 1;
+    }
+
+    & :global(.moon) {
+      color: light-dark(currentcolor, transparent);
+    }
+
+    & :global(.sun) {
+      color: light-dark(transparent, currentcolor);
+    }
+  }
+
+  :global(html[data-js]) .theme-toggle {
+    display: grid;
   }
 
   ul {
@@ -83,6 +145,8 @@ const { lang, route } = Astro.props;
   }
 
   .name {
+    min-width: 0;
+    overflow-wrap: anywhere;
     color: var(--color-text-strong);
     font-family: var(--font-display);
     font-size: var(--font-size-name);
