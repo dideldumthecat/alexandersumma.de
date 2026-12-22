@@ -1,0 +1,91 @@
+---
+import { site } from '../config';
+import { copy } from '../copy';
+import { langs, routes, type Lang, type RouteId } from '../routes';
+
+interface Props {
+  lang: Lang;
+  route: RouteId;
+}
+
+const { lang, route } = Astro.props;
+---
+
+<header>
+  <div class="content">
+    <nav aria-label={copy[lang].languageNav}>
+      <ul>
+        {langs.map((target) => (
+          <li>
+            <a
+              href={routes[route][target]}
+              lang={target}
+              hreflang={target}
+              aria-current={target === lang ? 'true' : undefined}
+            >
+              {target.toUpperCase()}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    {route === 'home' ? (
+      <span class="name">{site.name}</span>
+    ) : (
+      <a class="name" href={routes.home[lang]}>
+        {site.name}
+      </a>
+    )}
+  </div>
+</header>
+
+<style>
+  header {
+    position: relative;
+
+    /* The line runs through the dot row at the bottom edge. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      bottom: -1px;
+      height: 1px;
+      background-color: var(--color-line);
+    }
+  }
+
+  .content {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: flex-end;
+    column-gap: var(--space-1);
+    min-height: var(--header-height);
+  }
+
+  ul {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--font-size-small);
+    font-weight: 500;
+  }
+
+  li + li::before {
+    content: '/' / '';
+    padding-inline: 0.5em;
+    color: var(--color-line);
+  }
+
+  [aria-current] {
+    color: var(--color-text-strong);
+  }
+
+  .name {
+    color: var(--color-text-strong);
+    font-family: var(--font-display);
+    font-size: var(--font-size-name);
+    font-weight: 600;
+  }
+</style>

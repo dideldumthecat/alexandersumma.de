@@ -1,0 +1,146 @@
+:root {
+  --color-surface: #f4f4f4;
+  --color-dot: #d3d3d3;
+  --color-line: #dcdcdc;
+  --color-text-strong: #111111;
+  --color-text: #444444;
+  --color-text-muted: #6b6b6b;
+
+  --unit: 1.5rem;
+
+  --font-size-small: 0.875rem;
+  --font-size-body: 1rem;
+  --font-size-name: clamp(1.25rem, 1rem + 1.25vw, 1.375rem);
+  --font-size-subline: clamp(1.25rem, 1rem + 1.5vw, 2.25rem);
+  --font-size-title: clamp(1.75rem, 1.25rem + 2vw, 3.5rem);
+  --line-height-text: var(--unit);
+  --line-height-heading: calc(2 * var(--unit));
+  --line-height-title: calc(3 * var(--unit));
+
+  --space-1: var(--unit);
+  --space-2: calc(2 * var(--unit));
+  --space-4: calc(4 * var(--unit));
+  --header-height: calc(3 * var(--unit));
+
+  --gutter: var(--space-1);
+  /* Distance of the vertical line from the left content edge. */
+  --line-offset: var(--space-1);
+  --content-max: calc(48 * var(--unit));
+  /* Container units resolve against body, i.e. the viewport without scrollbar. */
+  --content-width: min(100cqi - 2 * var(--gutter), var(--content-max));
+  /* Origin of content, dot pattern and vertical line. */
+  --content-left: calc((100cqi - var(--content-width)) / 2);
+}
+
+@supports (width: round(down, 3px, 2px)) {
+  :root {
+    --content-width: round(down, min(100cqi - 2 * var(--gutter), var(--content-max)), var(--unit));
+    --content-left: round(down, (100cqi - var(--content-width)) / 2, 1px);
+  }
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --gutter: var(--space-2);
+  }
+}
+
+@media (min-width: 84rem) {
+  :root {
+    --line-offset: calc(3 * var(--unit));
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--color-surface);
+}
+
+body {
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-text);
+
+  /* Dot grid: one dot per unit, starting at the left content edge and the page top. */
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: -1;
+    /* Covers the rest of the viewport below a body that is rounded down. */
+    min-height: 100vh;
+  }
+
+  &::before {
+    left: 0;
+    right: 0;
+    /* The dot sits in the middle of a pixel, where a 1 px line can run through it. */
+    background-image: radial-gradient(
+      circle at calc(50% + 0.5px) calc(50% + 0.5px),
+      var(--color-dot) 1.2px,
+      transparent 1.3px
+    );
+    background-size: var(--unit) var(--unit);
+    background-position: calc(var(--content-left) - var(--unit) / 2) calc(var(--unit) / -2);
+  }
+
+  &::after {
+    left: calc(var(--content-left) - var(--line-offset));
+    width: 1px;
+    background-color: var(--color-line);
+  }
+}
+
+/* Ends a short page on a whole unit, so the footer stays on the grid without scrolling. */
+@supports (height: round(down, 3px, 2px)) {
+  body {
+    min-height: round(down, 100vh, var(--unit));
+  }
+}
+
+main {
+  flex: 1;
+}
+
+.content {
+  width: var(--content-width);
+  margin-left: var(--content-left);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: var(--color-text-strong);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-text-strong);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a {
+    transition:
+      color 150ms,
+      outline-color 150ms;
+  }
+}

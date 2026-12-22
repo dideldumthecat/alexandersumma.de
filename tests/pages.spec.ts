@@ -1,12 +1,21 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { langs, routes, type RouteId } from '../src/routes';
+import { expectOnGrid } from './grid';
 
-const pages = [
-  { path: '/', lang: 'de', other: { path: '/en/', lang: 'en' } },
-  { path: '/en/', lang: 'en', other: { path: '/', lang: 'de' } },
-] as const;
+const pages = (Object.keys(routes) as RouteId[]).flatMap((route) =>
+  langs.map((lang) => {
+    const otherLang = lang === 'de' ? 'en' : 'de';
+    return {
+      route,
+      lang,
+      path: routes[route][lang],
+      other: { lang: otherLang, path: routes[route][otherLang] },
+    };
+  }),
+);
 
-for (const { path, lang, other } of pages) {
+for (const { route, path, lang, other } of pages) {
   test.describe(`${path} (${lang})`, () => {
     test('loads with the right language, one h1 and no console errors', async ({ page }) => {
       const errors: string[] = [];
@@ -19,6 +28,13 @@ for (const { path, lang, other } of pages) {
       await expect(page).toHaveTitle(/\S/);
       await expect(page.locator('h1')).toHaveCount(1);
       expect(errors).toEqual([]);
+    });
+
+    test('is indexable only if it is not a legal page', async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('meta[name="robots"][content="noindex"]')).toHaveCount(
+        route === 'home' ? 0 : 1,
+      );
     });
 
     test('has no axe violations', async ({ page }) => {
@@ -42,15 +58,71 @@ for (const { path, lang, other } of pages) {
       await expect(page.locator('script')).toHaveCount(0);
     });
 
+    test('has no horizontal scrolling at 320 px', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(path);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(0);
+    });
+
+    // All pages share one frame, so two of them cover the grid.
+    if (path === routes.home.de || path === routes.legalNotice.de) {
+      for (const width of [320, 375, 768, 1023, 1440]) {
+        test(`sits on the dot grid at ${width} px`, async ({ page }) => {
+          await page.setViewportSize({ width, height: 700 });
+          await page.goto(path);
+          await page.evaluate(() => document.fonts.ready);
+          await expectOnGrid(page, ['header .content', 'main', 'footer .content']);
+        });
+      }
+    }
+
+    test('header and footer links work by keyboard with visible focus', async ({
+      page,
+      browserName,
+    }) => {
+      // WebKit on macOS only tabs to links with Alt.
+      const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+      await page.goto(path);
+      const hrefs = await page
+        .locator('header a, footer a')
+        .evaluateAll((links) => links.map((a) => a.getAttribute('href')!));
+
+      for (const [index, href] of hrefs.entries()) {
+        await page.goto(path);
+        for (let i = 0; i <= index; i++) await page.keyboard.press(tab);
+        const link = page.locator('header a, footer a').nth(index);
+        await expect(link).toBeFocused();
+        await expect(link).not.toHaveCSS('outline-style', 'none');
+        await page.keyboard.press('Enter');
+        await expect(page).toHaveURL(href);
+      }
+    });
+
     test.describe('without JavaScript', () => {
       test.use({ javaScriptEnabled: false });
 
-      test('language link leads to the other language', async ({ page }) => {
+      test('language switch leads to the same page in the other language', async ({ page }) => {
         await page.goto(path);
-        await page.locator(`a[hreflang="${other.lang}"]`).click();
+        const current = page.locator('header a[aria-current="true"]');
+        await expect(current).toHaveAttribute('hreflang', lang);
+        await page.locator(`header a[hreflang="${other.lang}"]`).click();
         await expect(page).toHaveURL(other.path);
         await expect(page.locator('html')).toHaveAttribute('lang', other.lang);
       });
     });
   });
 }
+
+test('all three font families load from the local origin', async ({ page }) => {
+  await page.goto(routes.home.de);
+  const loaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family);
+  });
+  for (const family of ['Space Grotesk', 'Karma', 'Roboto']) {
+    expect(loaded.some((name) => name.includes(family))).toBe(true);
+  }
+});

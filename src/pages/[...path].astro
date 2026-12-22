@@ -1,0 +1,51 @@
+---
+import { copy } from '../copy';
+import Base from '../layouts/Base.astro';
+import { langs, routes, type Lang, type RouteId } from '../routes';
+
+export function getStaticPaths() {
+  return (Object.keys(routes) as RouteId[]).flatMap((route) =>
+    langs.map((lang) => ({
+      params: { path: routes[route][lang].slice(1, -1) || undefined },
+      props: { lang, route },
+    })),
+  );
+}
+
+interface Props {
+  lang: Lang;
+  route: RouteId;
+}
+
+const { lang, route } = Astro.props;
+---
+
+<Base lang={lang} route={route}>
+  <h1>{copy[lang].pages[route].heading}</h1>
+  {route === 'home' && <p>{copy[lang].tagline}</p>}
+</Base>
+
+<style>
+  h1,
+  p {
+    margin: 0;
+    color: var(--color-text-strong);
+    overflow-wrap: break-word;
+  }
+
+  h1 {
+    margin-block: var(--space-4) var(--space-1);
+    font-family: var(--font-display);
+    font-size: var(--font-size-title);
+    font-weight: 600;
+    line-height: var(--line-height-title);
+  }
+
+  p {
+    margin-bottom: var(--space-4);
+    font-family: var(--font-subline);
+    font-size: var(--font-size-subline);
+    font-weight: 500;
+    line-height: var(--line-height-heading);
+  }
+</style>

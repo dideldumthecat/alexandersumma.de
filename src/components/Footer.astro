@@ -1,0 +1,43 @@
+---
+import { site } from '../config';
+import { copy } from '../copy';
+import { routes, type Lang } from '../routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const year = new Date().getFullYear();
+const legal = ['legalNotice', 'privacy'] as const;
+---
+
+<footer>
+  <div class="content">
+    <span>
+      © {year} {site.name}
+    </span>
+    <nav aria-label={copy[lang].legalNav}>
+      {legal.map((id) => (
+        <a href={routes[id][lang]}>{copy[lang].pages[id].heading}</a>
+      ))}
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .content {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: var(--space-1);
+    padding-block: var(--space-1);
+    color: var(--color-text-muted);
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-1);
+  }
+</style>

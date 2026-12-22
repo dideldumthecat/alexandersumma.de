@@ -1,13 +1,17 @@
 ---
-import type { Copy } from '../copy/de';
+import { Font } from 'astro:assets';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { copy } from '../copy';
+import type { Lang, RouteId } from '../routes';
+import '../styles/global.css';
 
 interface Props {
-  lang: 'de' | 'en';
-  copy: Copy;
+  lang: Lang;
+  route: RouteId;
 }
 
-const { lang, copy } = Astro.props;
-const other = lang === 'de' ? { lang: 'en', href: '/en/' } : { lang: 'de', href: '/' };
+const { lang, route } = Astro.props;
 ---
 
 <!doctype html>
@@ -15,16 +19,17 @@ const other = lang === 'de' ? { lang: 'en', href: '/en/' } : { lang: 'de', href:
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{copy.title}</title>
+    {route !== 'home' && <meta name="robots" content="noindex" />}
+    <title>{copy[lang].pages[route].title}</title>
+    <Font cssVariable="--font-display" preload={[{ weight: 600 }]} />
+    <Font cssVariable="--font-body" preload />
+    <Font cssVariable="--font-subline" preload={route === 'home'} />
   </head>
   <body>
-    <main>
-      <h1>{copy.heading}</h1>
-      <p>
-        <a href={other.href} lang={other.lang} hreflang={other.lang}>
-          {copy.otherLanguage}
-        </a>
-      </p>
+    <Header lang={lang} route={route} />
+    <main class="content">
+      <slot />
     </main>
+    <Footer lang={lang} />
   </body>
 </html>
