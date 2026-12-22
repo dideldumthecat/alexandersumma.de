@@ -20,10 +20,10 @@ const { lang } = Astro.props;
   popovertarget="portrait"
   aria-label={copy[lang].enlargePhoto}
 >
-  <Image src={avatar} alt="" widths={[48, 96, 144]} sizes="(width < 40rem) 34px, 42px" />
+  <Image src={avatar} alt="" widths={[48, 96, 144]} sizes="(width < 40rem) 40px, 48px" />
 </button>
 <span class="portrait-static circle">
-  <Image src={avatar} alt={site.name} widths={[48, 96, 144]} sizes="(width < 40rem) 34px, 42px" />
+  <Image src={avatar} alt={site.name} widths={[48, 96, 144]} sizes="(width < 40rem) 40px, 48px" />
 </span>
 
 <dialog id="portrait" popover="auto" aria-label={site.name}>
@@ -53,10 +53,10 @@ const { lang } = Astro.props;
     flex: none;
     width: var(--portrait-size);
     height: var(--portrait-size);
-    padding: 2px;
-    border: 1px solid var(--color-text-strong);
+    padding: 0;
+    border: 0;
     border-radius: 50%;
-    background-color: var(--color-surface);
+    background: none;
 
     & img {
       display: block;
