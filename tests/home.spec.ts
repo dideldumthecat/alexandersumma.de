@@ -43,6 +43,24 @@ for (const lang of langs) {
       );
     });
 
+    test('draws the x three times and finishes within five seconds', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.goto(path);
+      const timings = await page.locator('h1 path').evaluateAll((strokes) =>
+        strokes.flatMap((stroke) =>
+          stroke.getAnimations().map((animation) => {
+            const { iterations, endTime } = animation.effect!.getComputedTiming();
+            return { iterations, endTime: Number(endTime) };
+          }),
+        ),
+      );
+      expect(timings).toHaveLength(2);
+      for (const { iterations, endTime } of timings) {
+        expect(iterations).toBe(3);
+        expect(endTime).toBeLessThan(5000);
+      }
+    });
+
     for (const width of [320, 375, 768, 1023, 1440]) {
       test(`keeps the number on one line at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });

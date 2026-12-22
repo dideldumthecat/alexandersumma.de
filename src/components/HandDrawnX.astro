@@ -24,20 +24,38 @@
     white-space: nowrap;
   }
 
-  /* Draw-on effect. Delete this block to remove it. */
+  /* Draw-on effect. Delete this block to remove it.
+     Each of the three cycles draws both strokes, holds the x and restarts empty. */
   @media (prefers-reduced-motion: no-preference) {
     path {
       stroke-dasharray: 1 2;
-      animation: draw 250ms ease-in-out backwards;
+      animation: draw-first 1.4s ease-in-out 3;
     }
 
     path + path {
-      animation-delay: 250ms;
+      animation-name: draw-second;
     }
 
-    @keyframes draw {
+    @keyframes draw-first {
       from {
         stroke-dashoffset: 1.1;
+      }
+
+      25%,
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    @keyframes draw-second {
+      from,
+      25% {
+        stroke-dashoffset: 1.1;
+      }
+
+      50%,
+      to {
+        stroke-dashoffset: 0;
       }
     }
   }
