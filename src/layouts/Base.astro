@@ -1,0 +1,30 @@
+---
+import type { Copy } from '../copy/de';
+
+interface Props {
+  lang: 'de' | 'en';
+  copy: Copy;
+}
+
+const { lang, copy } = Astro.props;
+const other = lang === 'de' ? { lang: 'en', href: '/en/' } : { lang: 'de', href: '/' };
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{copy.title}</title>
+  </head>
+  <body>
+    <main>
+      <h1>{copy.heading}</h1>
+      <p>
+        <a href={other.href} lang={other.lang} hreflang={other.lang}>
+          {copy.otherLanguage}
+        </a>
+      </p>
+    </main>
+  </body>
+</html>
