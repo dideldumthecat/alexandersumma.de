@@ -3,11 +3,17 @@ import { expect, type Page } from '@playwright/test';
 /**
  * Asserts that all four edges of each element lie on whole grid units, within 1 px.
  * The origin is read from the painted dot pattern, not from the layout.
- * Strokes are thinner than a unit: their ends and their vertical center are checked.
+ * Strokes are thinner than a unit: their ends and their top edge are checked.
+ * `skip` names single edges that are off the grid by design, as "selector edge".
  */
-export async function expectOnGrid(page: Page, selectors: string[], strokes: string[] = []) {
+export async function expectOnGrid(
+  page: Page,
+  selectors: string[],
+  strokes: string[] = [],
+  skip: string[] = [],
+) {
   const offGrid = await page.evaluate(
-    ({ selectors, strokes }) => {
+    ({ selectors, strokes, skip }) => {
       const unit = 1.5 * parseFloat(getComputedStyle(document.documentElement).fontSize);
       const body = document.body.getBoundingClientRect();
       const position = getComputedStyle(document.body, '::before').backgroundPosition;
@@ -23,18 +29,18 @@ export async function expectOnGrid(page: Page, selectors: string[], strokes: str
         if (!element) return [`${selector}: not found`];
         const box = element.getBoundingClientRect();
         const vertical = strokes.includes(selector)
-          ? { center: (box.top + box.bottom) / 2 - originY }
+          ? { top: box.top - originY }
           : { top: box.top - originY, bottom: box.bottom - originY };
         return Object.entries({
           left: box.left - originX,
           right: box.right - originX,
           ...vertical,
         })
-          .filter(([, value]) => distance(value) > 1)
+          .filter(([edge, value]) => !skip.includes(`${selector} ${edge}`) && distance(value) > 1)
           .map(([edge, value]) => `${selector} ${edge}: ${value / unit} units`);
       });
     },
-    { selectors, strokes },
+    { selectors, strokes, skip },
   );
 
   expect(offGrid).toEqual([]);

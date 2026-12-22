@@ -9,6 +9,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const [before, after] = copy[lang].pages.home.heading.split(' x ');
+const [leadStart, leadEnd] = copy[lang].lead.split('*');
 ---
 
 <section class="hero">
@@ -22,13 +23,18 @@ const [before, after] = copy[lang].pages.home.heading.split(' x ');
     {before} <HandDrawnX /> {after}
   </h1>
   <p class="subline">{copy[lang].tagline}</p>
-  <p class="lead">{copy[lang].lead}</p>
+  <p class="lead">
+    {leadStart}
+    <span class="mark">*</span>
+    {leadEnd}
+  </p>
 </section>
 
 <style>
   .hero {
     container-type: inline-size;
-    padding-block: var(--space-4);
+    /* The bottom is the minimum gap to the footnote. */
+    padding-block: var(--content-space) var(--space-2);
   }
 
   .bars {
@@ -37,8 +43,8 @@ const [before, after] = copy[lang].pages.home.heading.split(' x ');
     display: grid;
     grid-template-columns: repeat(4, var(--bar));
     column-gap: var(--unit);
-    /* Centers the half-unit bars on a row of dots. */
-    margin-block: calc(var(--unit) / -4) calc(var(--space-2) - var(--unit) / 4);
+    /* The bars hang from a row of dots; together with this they take up whole units. */
+    margin-bottom: calc(var(--space-2) - var(--unit) / 2);
 
     & span {
       height: calc(var(--unit) / 2);
@@ -74,13 +80,9 @@ const [before, after] = copy[lang].pages.home.heading.split(' x ');
 
   h1 {
     font-family: var(--font-display);
-    font-size: clamp(
-      var(--font-size-hero-min),
-      var(--font-size-hero-fluid),
-      var(--font-size-hero-max)
-    );
+    font-size: var(--font-size-h1);
     font-weight: 600;
-    line-height: var(--line-height-title);
+    line-height: var(--line-height-h1);
   }
 
   .subline {
@@ -88,31 +90,42 @@ const [before, after] = copy[lang].pages.home.heading.split(' x ');
     font-family: var(--font-subline);
     font-size: var(--font-size-subline);
     font-weight: 500;
-    line-height: var(--line-height-heading);
-  }
-
-  @supports (line-height: round(up, 3px, 2px)) {
-    h1 {
-      line-height: round(up, 1.1em, var(--unit));
-    }
-
-    .subline {
-      line-height: round(up, 1.1em, var(--unit));
-    }
+    line-height: var(--line-height-subline);
+    text-wrap: balance;
   }
 
   .lead {
     margin-top: var(--space-1);
     color: var(--color-text);
     font-size: var(--font-size-lead);
+    line-height: var(--line-height-lead);
   }
 
-  /* At this fixed measure the lead has two lines, which end on a whole unit. */
-  @container (min-width: 49.5rem) {
+  @media (width >= 40rem) {
     .lead {
-      max-width: calc(33 * var(--unit));
-      font-size: var(--font-size-lead-wide);
-      line-height: var(--line-height-lead-wide);
+      max-width: var(--lead-measure);
+    }
+
+    @supports (width: round(down, 3px, 2px)) {
+      .lead {
+        max-width: round(down, var(--lead-measure), 1.5rem);
+      }
+    }
+  }
+
+  /* Three lines: the block-level x breaks before and after itself. */
+  @media (width < 40rem) {
+    .bars {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    h1 {
+      overflow-wrap: normal;
+
+      & :global(svg) {
+        display: block;
+        height: 1lh;
+      }
     }
   }
 </style>

@@ -14,6 +14,8 @@ export const de = {
   toggleTheme: 'Farbschema wechseln',
   enlargePhoto: 'Foto vergrößern',
   close: 'Schließen',
+  otherLanguage: 'English',
+  otherLanguageShort: 'EN',
   languageNav: 'Sprache',
   legalNav: 'Rechtliches',
 };

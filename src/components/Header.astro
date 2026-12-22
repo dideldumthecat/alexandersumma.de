@@ -1,7 +1,7 @@
 ---
 import { site } from '../config';
 import { copy } from '../copy';
-import { langs, routes, type Lang, type RouteId } from '../routes';
+import { routes, type Lang, type RouteId } from '../routes';
 import Icon from './Icon.astro';
 import Portrait from './Portrait.astro';
 
@@ -11,26 +11,19 @@ interface Props {
 }
 
 const { lang, route } = Astro.props;
+const other = lang === 'de' ? 'en' : 'de';
 ---
 
 <header>
   <div class="content">
     <div class="tools">
       <nav aria-label={copy[lang].languageNav}>
-        <ul>
-          {langs.map((target) => (
-            <li>
-              <a
-                href={routes[route][target]}
-                lang={target}
-                hreflang={target}
-                aria-current={target === lang ? 'true' : undefined}
-              >
-                {target.toUpperCase()}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <a href={routes[route][other]} lang={other} hreflang={other}>
+          <span class="full">{copy[lang].otherLanguage}</span>
+          <span class="short" aria-hidden="true">
+            {copy[lang].otherLanguageShort}
+          </span>
+        </a>
       </nav>
       <button type="button" class="theme-toggle" aria-label={copy[lang].toggleTheme}>
         <Icon name="moon" class="moon" />
@@ -54,6 +47,8 @@ const { lang, route } = Astro.props;
   header {
     position: relative;
 
+    background-color: var(--color-surface);
+
     /* The line runs through the dot row at the bottom edge. */
     &::after {
       content: '';
@@ -65,13 +60,21 @@ const { lang, route } = Astro.props;
     }
   }
 
-  /* One row: 1 + 2 + 1 units. Wrapped, the tools add a row of 1 unit. */
+  @media (height >= 30rem) {
+    header {
+      position: sticky;
+      z-index: 1;
+      top: 0;
+    }
+  }
+
+  /* One row: 1 + 2 + 1 units, below 40rem 0.5 + 2 + 0.5. Wrapped, the tools add a row of 1 unit. */
   .content {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    column-gap: var(--space-1);
+    column-gap: var(--header-name-gap);
     padding-block: var(--space-1);
   }
 
@@ -79,11 +82,17 @@ const { lang, route } = Astro.props;
   .identity {
     display: flex;
     align-items: center;
-    column-gap: var(--space-1);
+  }
+
+  .tools {
+    column-gap: var(--header-tool-gap);
   }
 
   .identity {
     min-width: 0;
+    /* Keeps the header 3 units high below 40rem, where the photo is smaller. */
+    min-height: var(--space-2);
+    column-gap: var(--header-photo-gap);
   }
 
   .theme-toggle {
@@ -125,23 +134,18 @@ const { lang, route } = Astro.props;
     display: grid;
   }
 
-  ul {
-    display: flex;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--font-size-small);
-    font-weight: 500;
+  /* Underlined, so it doesn't read as the label of the icon next to it. */
+  nav a {
+    display: block;
+    min-width: var(--unit);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
   }
 
-  li + li::before {
-    content: '/' / '';
-    padding-inline: 0.5em;
-    color: var(--color-line);
-  }
-
-  [aria-current] {
-    color: var(--color-text-strong);
+  @media (width >= 40rem) {
+    .short {
+      display: none;
+    }
   }
 
   .name {
@@ -151,5 +155,28 @@ const { lang, route } = Astro.props;
     font-family: var(--font-display);
     font-size: var(--font-size-name);
     font-weight: 600;
+  }
+
+  /* The tools sit at the left content edge, from 64rem next to the name. */
+  @media (width < 64rem) {
+    .tools {
+      margin-right: auto;
+    }
+  }
+
+  @media (width < 40rem) {
+    .content {
+      padding-block: calc(var(--unit) / 2);
+    }
+
+    /* Visually hidden, still the accessible name. */
+    .full {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 </style>

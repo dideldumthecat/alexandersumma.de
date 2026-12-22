@@ -25,20 +25,35 @@
 
   --font-size-small: 0.875rem;
   --font-size-body: 1rem;
-  --font-size-name: clamp(1.25rem, 1rem + 1.25vw, 1.375rem);
-  --font-size-subline: clamp(1.25rem, 1rem + 1.5vw, 2.25rem);
+  --font-size-name: 1.125rem;
   --font-size-title: clamp(1.75rem, 1.25rem + 2vw, 3.5rem);
-  --font-size-lead: 1.125rem;
-  --font-size-lead-wide: 1.375rem;
-  --font-size-card-title: clamp(1.5rem, 1.25rem + 1vw, 2rem);
   --font-size-button: 1.0625rem;
-  --font-size-hero-min: 1.75rem;
-  --font-size-hero-fluid: 9cqi;
-  --font-size-hero-max: 5.25rem;
+  /* From 40rem up the hero and card title sizes follow this one. */
+  --font-size-hero: clamp(3rem, 0.4rem + 6.5vw, 5.25rem);
+  /* Below 40rem: relative to the hero, so that the longest word spans its width. */
+  --font-size-h1: min(3rem, 14cqi);
+  --font-size-subline: 1.375rem;
+  --font-size-lead: 1.125rem;
+  --font-size-card-title: 1.25rem;
   --line-height-text: var(--unit);
-  --line-height-lead-wide: calc(1.5 * var(--unit));
+  --line-height-h1: calc(2 * var(--unit));
+  --line-height-subline: var(--unit);
+  --line-height-lead: var(--unit);
   --line-height-heading: calc(2 * var(--unit));
   --line-height-title: calc(3 * var(--unit));
+  --lead-measure: 36em;
+
+  /* Resulting height of the header, for scroll padding. */
+  --header-height: calc(3 * var(--unit));
+
+  /* Header: between language link and theme toggle, between the tools and the name, and
+     between the name and the photo. */
+  --header-tool-gap: var(--unit);
+  --header-name-gap: 1rem;
+  --header-photo-gap: 0.5rem;
+  --portrait-size: 2.5rem;
+
+  --card-padding: var(--unit);
 
   --space-1: var(--unit);
   --space-2: calc(2 * var(--unit));
@@ -46,8 +61,10 @@
 
   --gutter: var(--space-1);
   /* Distance of the vertical line from the left content edge. */
-  --line-offset: var(--space-1);
+  --content-space: var(--space-1);
   --content-max: calc(48 * var(--unit));
+  /* The content width is a multiple of this. */
+  --content-step: var(--unit);
   /* Container units resolve against body, i.e. the viewport without scrollbar. */
   --content-width: min(100cqi - 2 * var(--gutter), var(--content-max));
   /* Origin of content, dot pattern and vertical line. */
@@ -56,20 +73,52 @@
 
 @supports (width: round(down, 3px, 2px)) {
   :root {
-    --content-width: round(down, min(100cqi - 2 * var(--gutter), var(--content-max)), var(--unit));
+    --content-width: round(
+      down,
+      min(100cqi - 2 * var(--gutter), var(--content-max)),
+      var(--content-step)
+    );
     --content-left: round(down, (100cqi - var(--content-width)) / 2, 1px);
+  }
+}
+
+@media (width < 22.5rem) {
+  :root {
+    --font-size-name: 1rem;
+    --header-tool-gap: 0.75rem;
   }
 }
 
 @media (min-width: 40rem) {
   :root {
+    --font-size-name: 1.375rem;
+    /* 9.1 rather than 9: at 40rem the heading must not get smaller than below. */
+    --font-size-h1: min(var(--font-size-hero), 9.1cqi);
+    --font-size-subline: max(1.375rem, var(--font-size-hero) * 3 / 7);
+    --font-size-card-title: max(1.25rem, var(--font-size-hero) * 8 / 21);
+    --line-height-h1: calc(3 * var(--unit));
+    --line-height-subline: calc(2 * var(--unit));
+    --header-height: var(--space-4);
+    --header-name-gap: var(--space-2);
+    --header-photo-gap: calc(var(--unit) / 2);
+    --portrait-size: var(--space-2);
+    --card-padding: var(--space-2);
     --gutter: var(--space-2);
+    --content-space: var(--space-2);
   }
 }
 
-@media (min-width: 84rem) {
+@media (min-width: 64rem) {
   :root {
-    --line-offset: calc(3 * var(--unit));
+    --font-size-lead: max(1.125rem, var(--font-size-hero) * 11 / 42);
+    --line-height-h1: calc(4 * var(--unit));
+    --line-height-lead: calc(1.5 * var(--unit));
+    /* An even number of units, so that two cards with 2 units between them are equally wide. */
+    --content-step: calc(2 * var(--unit));
+    --header-name-gap: calc(3 * var(--unit));
+    /* A unit more than the content spacing, so the vertical line stays on screen. */
+    --gutter: var(--space-4);
+    --content-space: calc(3 * var(--unit));
   }
 }
 
@@ -98,6 +147,13 @@ html {
   background-color: var(--color-surface);
 }
 
+/* The header is sticky from this height up; the half unit leaves room for focus outlines. */
+@media (height >= 30rem) {
+  html {
+    scroll-padding-top: calc(var(--header-height) + var(--unit) / 2);
+  }
+}
+
 body {
   position: relative;
   container-type: inline-size;
@@ -117,12 +173,12 @@ body {
     position: absolute;
     top: 0;
     bottom: 0;
-    z-index: -1;
     /* Covers the rest of the viewport below a body that is rounded down. */
     min-height: 100vh;
   }
 
   &::before {
+    z-index: -1;
     left: 0;
     right: 0;
     /* The dot sits in the middle of a pixel, where a 1 px line can run through it. */
@@ -135,10 +191,18 @@ body {
     background-position: calc(var(--content-left) - var(--unit) / 2) calc(var(--unit) / -2);
   }
 
+  /* Vertical line, above the header so that it stays visible there. */
   &::after {
-    left: calc(var(--content-left) - var(--line-offset));
+    z-index: 2;
+    left: calc(var(--content-left) - var(--content-space));
     width: 1px;
     background-color: var(--color-line);
+  }
+
+  @media (width < 64rem) {
+    &::after {
+      content: none;
+    }
   }
 }
 
@@ -151,6 +215,38 @@ body {
 
 main {
   flex: 1;
+}
+
+/* From 40rem up main ends on a whole unit and the footer takes the rest of the viewport. It
+   counts a footer as high as the header. */
+@supports (height: round(down, 3px, 2px)) {
+  @media (min-width: 40rem) {
+    body {
+      min-height: 100vh;
+    }
+
+    main {
+      flex: none;
+      min-height: round(down, 100vh - 2 * var(--header-height), var(--unit));
+    }
+  }
+}
+
+/* A column, so that an auto margin can push content to the bottom. */
+@media (min-width: 40rem) {
+  main {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* The footnote asterisk; no line height of its own, so lines keep theirs. */
+.mark {
+  color: var(--color-text-strong);
+  font-family: var(--font-display);
+  font-size: 1.25em;
+  font-weight: 500;
+  line-height: 0;
 }
 
 .content {

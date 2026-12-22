@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { copy } from '../src/copy';
 import { langs, routes, type RouteId } from '../src/routes';
 import { expectOnGrid } from './grid';
 
@@ -70,17 +71,21 @@ for (const { route, path, lang, other } of pages) {
 
     // All pages share one frame, so two of them cover the grid.
     if (path === routes.home.de || path === routes.legalNotice.de) {
-      for (const width of [320, 375, 768, 1023, 1440]) {
+      for (const width of [320, 375, 768, 1023, 1280, 1440]) {
         test(`sits on the dot grid at ${width} px`, async ({ page }) => {
           await page.setViewportSize({ width, height: 700 });
           await page.goto(path);
           await page.evaluate(() => document.fonts.ready);
-          await expectOnGrid(page, [
-            'header .content',
-            '.portrait-button',
-            'main',
-            'footer .content',
-          ]);
+          // Below 40rem the header is padded by half a unit; from there up the footer text is
+          // centered in the remaining height, off the grid.
+          await expectOnGrid(
+            page,
+            ['header .content', '.portrait-button', 'main', 'footer .content'],
+            [],
+            width < 640
+              ? ['.portrait-button left', '.portrait-button top', '.portrait-button bottom']
+              : ['footer .content top', 'footer .content bottom'],
+          );
         });
       }
     }
@@ -115,11 +120,13 @@ for (const { route, path, lang, other } of pages) {
     test.describe('without JavaScript', () => {
       test.use({ javaScriptEnabled: false });
 
-      test('language switch leads to the same page in the other language', async ({ page }) => {
+      test('language link leads to the same page in the other language', async ({ page }) => {
         await page.goto(path);
-        const current = page.locator('header a[aria-current="true"]');
-        await expect(current).toHaveAttribute('hreflang', lang);
-        await page.locator(`header a[hreflang="${other.lang}"]`).click();
+        const link = page.locator('header nav a');
+        await expect(link).toHaveAccessibleName(copy[lang].otherLanguage);
+        await expect(link).toHaveAttribute('lang', other.lang);
+        await expect(link).toHaveAttribute('hreflang', other.lang);
+        await link.click();
         await expect(page).toHaveURL(other.path);
         await expect(page.locator('html')).toHaveAttribute('lang', other.lang);
       });

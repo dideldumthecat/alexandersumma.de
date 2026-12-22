@@ -10,6 +10,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = copy[lang];
+const [noteStart, noteEnd] = t.footnote.split('*');
 const dial = contact.phone.replace(/\s/g, '');
 // German visitors get the national format.
 const national = lang === 'de' ? contact.phone.replace('+49 ', '0') : contact.phone;
@@ -18,55 +19,56 @@ const phoneLabel = national.replaceAll(' ', '\u00a0');
 ---
 
 <section class="contact">
-  <p>{t.footnote}</p>
+  <p>
+    {noteStart}
+    <span class="mark">*</span>
+    {noteEnd}
+  </p>
   <div class="cards">
     <div class="card">
       <h2>{t.moreInfo}</h2>
-      <div class="actions">
-        <ul>
-          <li>
-            <a href={contact.linkedin}>
-              <Icon name="linkedin" />
-              LinkedIn
-            </a>
-          </li>
-          <li>
-            <a href={contact.github}>
-              <Icon name="github" />
-              GitHub
-            </a>
-          </li>
-        </ul>
-      </div>
+      <ul>
+        <li>
+          <a href={contact.linkedin}>
+            <Icon name="linkedin" />
+            LinkedIn
+          </a>
+        </li>
+        <li>
+          <a href={contact.github}>
+            <Icon name="github" />
+            GitHub
+          </a>
+        </li>
+      </ul>
     </div>
     <div class="card inverted">
       <h2>{t.getInTouch}</h2>
-      <div class="actions">
-        <ul>
+      <ul>
+        <li>
+          <a href={`mailto:${contact.email}`}>
+            <Icon name="envelope" />
+            {t.writeEmail}
+          </a>
+        </li>
+        {dial && (
           <li>
-            <a href={`mailto:${contact.email}`}>
-              <Icon name="envelope" />
-              {t.writeEmail}
+            <a href={`tel:${dial}`} aria-label={`${t.call}: ${phoneLabel}`}>
+              <Icon name="phone" />
+              <span class="phone">{phoneLabel}</span>
             </a>
           </li>
-          {dial && (
-            <li>
-              <a href={`tel:${dial}`} aria-label={`${t.call}: ${phoneLabel}`}>
-                <Icon name="phone" />
-                <span class="phone">{phoneLabel}</span>
-              </a>
-            </li>
-          )}
-        </ul>
-      </div>
+        )}
+      </ul>
     </div>
   </div>
 </section>
 
 <style>
-  .contact {
-    container-type: inline-size;
-    padding-bottom: var(--space-4);
+  @media (width >= 40rem) {
+    .contact {
+      margin-top: auto;
+    }
   }
 
   p {
@@ -82,8 +84,9 @@ const phoneLabel = national.replaceAll(' ', '\u00a0');
     --card-background: var(--color-card);
     --card-text: var(--color-text-strong);
 
+    container-type: inline-size;
     min-width: 0;
-    padding: var(--space-1);
+    padding: var(--card-padding);
     border-radius: var(--radius-card);
     background-color: var(--card-background);
     color: var(--card-text);
@@ -94,43 +97,21 @@ const phoneLabel = national.replaceAll(' ', '\u00a0');
     --card-text: var(--color-on-contact);
   }
 
-  @container (min-width: 36rem) {
-    .card {
-      padding: var(--space-2);
-    }
-  }
-
-  @container (min-width: 49.5rem) {
+  @media (width >= 64rem) {
     .cards {
       grid-template-columns: 1fr 1fr;
     }
   }
 
-  /* An odd number of units leaves the extra one to the gap.
-     The added pixel keeps float errors from rounding an exact multiple down. */
-  @supports (width: round(down, 3px, 2px)) {
-    @container (min-width: 49.5rem) {
-      .cards {
-        grid-template-columns: repeat(
-          2,
-          round(down, (100cqi - var(--space-2)) / 2 + 1px, var(--unit))
-        );
-        justify-content: space-between;
-      }
-    }
-  }
-
+  /* The capitals of the display font start 0.354em above the middle of the line. The top
+     margin moves them to the padding edge; the bottom margin keeps the buttons on the grid. */
   h2 {
-    margin: 0 0 var(--space-1);
+    margin: calc(0.354em - var(--line-height-heading) / 2) 0 calc(var(--space-1) - 0.354em);
     font-family: var(--font-display);
     font-size: var(--font-size-card-title);
     font-weight: 500;
     line-height: var(--line-height-heading);
     overflow-wrap: anywhere;
-  }
-
-  .actions {
-    container-type: inline-size;
   }
 
   ul {
@@ -141,14 +122,14 @@ const phoneLabel = national.replaceAll(' ', '\u00a0');
     list-style: none;
   }
 
-  @container (min-width: 28.5rem) {
+  @container (min-width: 25.5rem) {
     ul {
       grid-template-columns: 1fr 1fr;
     }
   }
 
   @supports (width: round(down, 3px, 2px)) {
-    @container (min-width: 28.5rem) {
+    @container (min-width: 25.5rem) {
       ul {
         grid-template-columns: repeat(
           2,

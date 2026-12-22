@@ -66,4 +66,23 @@ const legal = ['legalNotice', 'privacy'] as const;
       justify-content: space-between;
     }
   }
+
+  /* At least as high as the header. */
+  @media (min-width: 40rem) {
+    .content {
+      padding-block: calc(1.5 * var(--unit));
+    }
+  }
+
+  /* Centers the text in what main leaves of the viewport. */
+  @supports (height: round(down, 3px, 2px)) {
+    @media (min-width: 40rem) {
+      footer {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+      }
+    }
+  }
 </style>

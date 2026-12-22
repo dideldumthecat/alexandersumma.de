@@ -15,15 +15,27 @@ for (const lang of langs) {
   const path = routes.home[lang];
 
   test.describe(`start page (${lang})`, () => {
-    for (const width of [320, 375, 768, 1023, 1440]) {
+    for (const width of [320, 375, 768, 1023, 1280, 1440]) {
       test(`hero and cards sit on the dot grid at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
+        const bar = (n: number) => `.bars span:nth-child(${n})`;
+        // Below 40rem the bars share the width; only the outer ends are on the dots.
+        const inner = ['1 right', '2 left', '2 right', '3 left', '3 right', '4 left'];
         await expectOnGrid(
           page,
-          ['.card:not(.inverted)', '.card.inverted', '.card a', 'h1', '.subline', '.lead'],
-          [1, 2, 3, 4].map((n) => `.bars span:nth-child(${n})`),
+          [
+            '.card:not(.inverted)',
+            '.card.inverted',
+            '.card a',
+            'h1',
+            '.subline',
+            '.lead',
+            '.contact > p',
+          ],
+          [1, 2, 3, 4].map(bar),
+          width < 640 ? inner.map((end) => `${bar(Number(end[0]))} ${end.slice(2)}`) : [],
         );
       });
     }
@@ -42,6 +54,155 @@ for (const lang of langs) {
       const name = `${copy[lang].call}: ${phone}`;
       await expect(page.getByRole('link', { name, exact: true })).toHaveText(phone);
     });
+
+    for (const width of [320, 375, 639]) {
+      test(`stacks the heading on three wide lines at ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(path);
+        await page.evaluate(() => document.fonts.ready);
+        const { lines, share, size } = await page.locator('h1').evaluate((heading) => {
+          const boxes = [...heading.childNodes]
+            .filter((node) => node.textContent!.trim() || node.nodeName === 'svg')
+            .filter((node) => node.nodeName !== 'SPAN')
+            .flatMap((node) => {
+              const range = document.createRange();
+              range.selectNode(node);
+              return [...range.getClientRects()].filter((rect) => rect.width > 1);
+            });
+          return {
+            lines: boxes.map((box) => Math.round(box.top + box.height / 2)),
+            share: boxes[0]!.width / heading.getBoundingClientRect().width,
+            size: parseFloat(getComputedStyle(heading).fontSize),
+          };
+        });
+        expect(lines).toHaveLength(3);
+        expect(lines).toEqual([...new Set(lines)].sort((a, b) => a - b));
+        // The size is capped, so wider screens leave more room beside the words.
+        if (width <= 375) expect(share).toBeGreaterThanOrEqual(0.85);
+        else expect(size).toBeLessThanOrEqual(48);
+        expect(share).toBeLessThanOrEqual(1);
+      });
+    }
+
+    for (const width of [1023, 1024]) {
+      const stacked = width < 1024;
+      const placement = stacked ? 'stacks the cards' : 'sets equal cards side by side';
+      test(`${placement} at ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        const [first, second] = await page
+          .locator('.card')
+          .evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().toJSON()));
+        if (stacked) {
+          expect(second.top).toBeGreaterThanOrEqual(first.bottom);
+        } else {
+          expect(second.top).toBe(first.top);
+          expect(Math.abs(second.width - first.width)).toBeLessThan(0.1);
+        }
+      });
+    }
+
+    for (const width of [375, 390, 393, 430]) {
+      test(`sets subline and heading compactly at ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(path);
+        await page.evaluate(() => document.fonts.ready);
+        await expect(page.locator('.subline')).toHaveCSS('line-height', '24px');
+        // Three lines: the two words and the x between them.
+        const { height, lineHeight, overflow } = await page.locator('h1').evaluate((h1) => ({
+          height: h1.getBoundingClientRect().height,
+          lineHeight: parseFloat(getComputedStyle(h1).lineHeight),
+          overflow: h1.scrollWidth - h1.clientWidth,
+        }));
+        expect(Math.abs(height - 3 * lineHeight)).toBeLessThan(1);
+        expect(overflow).toBeLessThanOrEqual(0);
+      });
+    }
+
+    for (const width of [375, 768, 1023, 1024, 1440]) {
+      test(`shows the vertical line only from 64rem up, at ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        for (const target of [path, routes.legalNotice[lang]]) {
+          await page.goto(target);
+          const content = await page.evaluate(
+            () => getComputedStyle(document.body, '::after').content,
+          );
+          expect(content).toBe(width < 1024 ? 'none' : '""');
+        }
+      });
+    }
+
+    test('keeps the last card one unit above the footer text', async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 700 });
+      await page.goto(path);
+      const card = (await page.locator('.card').last().boundingBox())!;
+      const text = (await page.locator('footer span').boundingBox())!;
+      // One grid unit.
+      expect(Math.abs(text.y - (card.y + card.height) - 24)).toBeLessThan(2);
+    });
+
+    for (const [width, height] of [
+      [1376, 1291],
+      [1920, 950],
+      [820, 1180],
+    ] as const) {
+      test(`centers the footer text below main at ${width}x${height}`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        for (const target of [path, routes.legalNotice[lang]]) {
+          await page.goto(target);
+          await page.evaluate(() => document.fonts.ready);
+          const main = (await page.locator('main').boundingBox())!;
+          const text = (await page.locator('footer span').boundingBox())!;
+          const above = text.y - (main.y + main.height);
+          const below = height - (text.y + text.height);
+          expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
+          const scroll = await page.evaluate(
+            () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+          );
+          expect(scroll).toBe(0);
+          await expectOnGrid(page, ['main']);
+        }
+        await page.goto(path);
+        const cards = (await page.locator('.cards').boundingBox())!;
+        const footer = (await page.locator('footer').boundingBox())!;
+        expect(Math.abs(footer.y - (cards.y + cards.height))).toBeLessThan(1);
+        await expectOnGrid(page, ['.contact > p', '.card.inverted']);
+      });
+    }
+
+    test('scrolls without overlap on a low screen', async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 640 });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const boxes = await page
+        .locator('.lead, .contact > p, .cards, footer')
+        .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect()));
+      for (const [index, box] of boxes.slice(1).entries()) {
+        expect(box.top).toBeGreaterThanOrEqual(boxes[index]!.bottom);
+      }
+      expect(boxes.at(-1)!.bottom).toBeGreaterThan(640);
+      expect(boxes.at(-1)!.height).toBeCloseTo(4 * 24, 0);
+      await page.locator('footer').scrollIntoViewIfNeeded();
+      await expect(page.locator('footer')).toBeInViewport({ ratio: 1 });
+    });
+
+    for (const width of [320, 375, 768, 1440]) {
+      test(`keeps the line heights around the asterisk at ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        await page.evaluate(() => document.fonts.ready);
+        const rests = await page.locator('.lead, .contact > p').evaluateAll((elements) =>
+          elements.map((element) => {
+            const lines =
+              element.getBoundingClientRect().height /
+              parseFloat(getComputedStyle(element).lineHeight);
+            return Math.abs(lines - Math.round(lines));
+          }),
+        );
+        expect(rests).toHaveLength(2);
+        for (const rest of rests) expect(rest).toBeLessThan(0.02);
+      });
+    }
 
     test('draws the x three times and finishes within five seconds', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'no-preference' });

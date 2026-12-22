@@ -16,6 +16,8 @@ export const en: Copy = {
   toggleTheme: 'Switch color theme',
   enlargePhoto: 'Enlarge photo',
   close: 'Close',
+  otherLanguage: 'Deutsch',
+  otherLanguageShort: 'DE',
   languageNav: 'Language',
   legalNav: 'Legal',
 };
