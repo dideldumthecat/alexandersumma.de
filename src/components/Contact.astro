@@ -1,0 +1,217 @@
+---
+import { contact } from '../config';
+import { copy } from '../copy';
+import type { Lang } from '../routes';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = copy[lang];
+const whatsapp = contact.phone.replace(/\D/g, '');
+// German visitors get the national format.
+const phoneLabel = lang === 'de' ? contact.phone.replace('+49 ', '0') : contact.phone;
+---
+
+<section class="contact">
+  <p>{t.footnote}</p>
+  <div class="cards">
+    <div class="card">
+      <h2>{t.moreInfo}</h2>
+      <div class="actions">
+        <ul>
+          <li>
+            <a href={contact.linkedin}>
+              <Icon name="linkedin" />
+              LinkedIn
+            </a>
+          </li>
+          <li>
+            <a href={contact.github}>
+              <Icon name="github" />
+              GitHub
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="card inverted">
+      <h2>{t.getInTouch}</h2>
+      <div class="actions">
+        <ul>
+          <li>
+            <a href={`mailto:${contact.email}`}>
+              <Icon name="envelope" />
+              {t.writeEmail}
+            </a>
+          </li>
+          {whatsapp && (
+            <li>
+              <a href={`https://wa.me/${whatsapp}`} aria-label={`WhatsApp: ${phoneLabel}`}>
+                <Icon name="whatsapp" />
+                <span class="phone">{phoneLabel}</span>
+              </a>
+            </li>
+          )}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    container-type: inline-size;
+    padding-bottom: var(--space-4);
+  }
+
+  p {
+    margin: 0 0 var(--space-1);
+  }
+
+  .cards {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .card {
+    --card-background: var(--color-card);
+    --card-text: var(--color-card-contrast);
+
+    min-width: 0;
+    padding: var(--space-1);
+    border-radius: var(--radius-card);
+    background-color: var(--card-background);
+    color: var(--card-text);
+  }
+
+  .inverted {
+    --card-background: var(--color-card-contrast);
+    --card-text: var(--color-on-contrast);
+  }
+
+  @container (min-width: 36rem) {
+    .card {
+      padding: var(--space-2);
+    }
+  }
+
+  @container (min-width: 49.5rem) {
+    .cards {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* An odd number of units leaves the extra one to the gap.
+     The added pixel keeps float errors from rounding an exact multiple down. */
+  @supports (width: round(down, 3px, 2px)) {
+    @container (min-width: 49.5rem) {
+      .cards {
+        grid-template-columns: repeat(
+          2,
+          round(down, (100cqi - var(--space-2)) / 2 + 1px, var(--unit))
+        );
+        justify-content: space-between;
+      }
+    }
+  }
+
+  h2 {
+    margin: 0 0 var(--space-1);
+    font-family: var(--font-display);
+    font-size: var(--font-size-card-title);
+    font-weight: 500;
+    line-height: var(--line-height-heading);
+    overflow-wrap: anywhere;
+  }
+
+  .actions {
+    container-type: inline-size;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @container (min-width: 28.5rem) {
+    ul {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @supports (width: round(down, 3px, 2px)) {
+    @container (min-width: 28.5rem) {
+      ul {
+        grid-template-columns: repeat(
+          2,
+          round(down, (100cqi - var(--unit)) / 2 + 1px, var(--unit))
+        );
+        justify-content: space-between;
+      }
+    }
+  }
+
+  li {
+    display: grid;
+    min-width: 0;
+  }
+
+  /* The card colors are swapped for the button on hover. */
+  a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: 0.75rem;
+    min-height: var(--space-2);
+    border: 2px solid var(--button-border);
+    border-radius: var(--radius-card);
+    background-color: var(--button-background);
+    color: var(--button-text);
+    font-size: var(--font-size-button);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+
+    --button-background: var(--color-card);
+    --button-text: var(--color-card-contrast);
+    --button-border: var(--color-card-contrast);
+
+    &:hover {
+      --button-background: var(--color-card-contrast);
+      --button-text: var(--color-on-contrast);
+
+      color: var(--button-text);
+      text-decoration: none;
+    }
+
+    &:focus-visible {
+      outline-color: var(--card-text);
+    }
+  }
+
+  .inverted a {
+    --button-border: var(--color-on-contrast);
+  }
+
+  /* Only enlarged text gets narrower than this; there the number may wrap. */
+  @container (min-width: 10rem) {
+    .phone {
+      white-space: nowrap;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a {
+      transition:
+        color 150ms,
+        background-color 150ms,
+        outline-color 150ms;
+    }
+  }
+</style>

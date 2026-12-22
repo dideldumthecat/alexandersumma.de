@@ -1,4 +1,6 @@
 ---
+import Contact from '../components/Contact.astro';
+import Hero from '../components/Hero.astro';
 import { copy } from '../copy';
 import Base from '../layouts/Base.astro';
 import { langs, routes, type Lang, type RouteId } from '../routes';
@@ -21,31 +23,24 @@ const { lang, route } = Astro.props;
 ---
 
 <Base lang={lang} route={route}>
-  <h1>{copy[lang].pages[route].heading}</h1>
-  {route === 'home' && <p>{copy[lang].tagline}</p>}
+  {route === 'home' ? (
+    <>
+      <Hero lang={lang} />
+      <Contact lang={lang} />
+    </>
+  ) : (
+    <h1>{copy[lang].pages[route].heading}</h1>
+  )}
 </Base>
 
 <style>
-  h1,
-  p {
-    margin: 0;
-    color: var(--color-text-strong);
-    overflow-wrap: break-word;
-  }
-
   h1 {
-    margin-block: var(--space-4) var(--space-1);
+    margin: var(--space-4) 0 var(--space-4);
+    color: var(--color-text-strong);
     font-family: var(--font-display);
     font-size: var(--font-size-title);
     font-weight: 600;
     line-height: var(--line-height-title);
-  }
-
-  p {
-    margin-bottom: var(--space-4);
-    font-family: var(--font-subline);
-    font-size: var(--font-size-subline);
-    font-weight: 500;
-    line-height: var(--line-height-heading);
+    overflow-wrap: break-word;
   }
 </style>

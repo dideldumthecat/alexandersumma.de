@@ -1,0 +1,150 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/photo.jpg';
+import { site } from '../config';
+import { copy } from '../copy';
+import type { Lang } from '../routes';
+import HandDrawnX from './HandDrawnX.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const [before, after] = copy[lang].pages.home.heading.split(' x ');
+---
+
+<section class="hero">
+  <div class="text">
+    <div class="bars" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <h1>
+      {before} <HandDrawnX /> {after}
+    </h1>
+    <p class="subline">{copy[lang].tagline}</p>
+    <p class="lead">{copy[lang].lead}</p>
+  </div>
+  <Image
+    class="photo"
+    src={photo}
+    alt={site.name}
+    widths={[288, 576]}
+    sizes="18rem"
+    loading="eager"
+    fetchpriority="high"
+  />
+</section>
+
+<style>
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+  }
+
+  .text {
+    container-type: inline-size;
+    /* Below this width the photo wraps under the text. */
+    flex: 1 1 calc(22 * var(--unit));
+    min-width: 0;
+  }
+
+  .photo {
+    width: min(12 * var(--unit), 100%);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-card);
+  }
+
+  .bars {
+    --bar: min(5 * var(--unit), (100cqi - 3 * var(--unit)) / 4);
+
+    display: grid;
+    grid-template-columns: repeat(4, var(--bar));
+    column-gap: var(--unit);
+    /* Centers the half-unit bars on a row of dots. */
+    margin-block: calc(var(--unit) / -4) calc(var(--space-2) - var(--unit) / 4);
+
+    & span {
+      height: calc(var(--unit) / 2);
+      border-radius: var(--radius-bar);
+      background-color: var(--color-blue);
+    }
+
+    & span:nth-child(2) {
+      background-color: var(--color-pink);
+    }
+
+    & span:nth-child(3) {
+      background-color: var(--color-amber);
+    }
+
+    & span:nth-child(4) {
+      background-color: var(--color-green);
+    }
+  }
+
+  @supports (width: round(down, 3px, 2px)) {
+    .bars {
+      --bar: min(5 * var(--unit), round(down, (100cqi - 3 * var(--unit)) / 4 + 1px, var(--unit)));
+    }
+  }
+
+  h1,
+  p {
+    margin: 0;
+    color: var(--color-text-strong);
+    overflow-wrap: anywhere;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(
+      var(--font-size-hero-min),
+      var(--font-size-hero-fluid),
+      var(--font-size-hero-max)
+    );
+    font-weight: 600;
+    line-height: var(--line-height-title);
+  }
+
+  .subline {
+    margin-top: var(--space-1);
+    font-family: var(--font-subline);
+    font-size: var(--font-size-subline);
+    font-weight: 500;
+    line-height: var(--line-height-heading);
+  }
+
+  @supports (line-height: round(up, 3px, 2px)) {
+    h1 {
+      line-height: round(up, 1.1em, var(--unit));
+    }
+
+    .subline {
+      line-height: round(up, 1.1em, var(--unit));
+    }
+  }
+
+  .lead {
+    margin-top: var(--space-1);
+    color: var(--color-text);
+    font-size: var(--font-size-lead);
+  }
+
+  /* At this fixed measure the lead has two lines, which end on a whole unit. */
+  @container (min-width: 49.5rem) {
+    .lead {
+      max-width: calc(33 * var(--unit));
+      font-size: var(--font-size-lead-wide);
+      line-height: var(--line-height-lead-wide);
+    }
+  }
+</style>

@@ -1,0 +1,16 @@
+---
+import envelope from '@phosphor-icons/core/assets/bold/envelope-bold.svg';
+import github from '@phosphor-icons/core/assets/bold/github-logo-bold.svg';
+import linkedin from '@phosphor-icons/core/assets/bold/linkedin-logo-bold.svg';
+import whatsapp from '@phosphor-icons/core/assets/bold/whatsapp-logo-bold.svg';
+
+const icons = { envelope, github, linkedin, whatsapp };
+
+interface Props {
+  name: keyof typeof icons;
+}
+
+const Svg = icons[Astro.props.name];
+---
+
+<Svg width="1.375em" height="1.375em" aria-hidden="true" />

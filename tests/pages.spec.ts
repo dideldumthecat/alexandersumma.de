@@ -92,8 +92,11 @@ for (const { route, path, lang, other } of pages) {
 
       for (const [index, href] of hrefs.entries()) {
         await page.goto(path);
-        for (let i = 0; i <= index; i++) await page.keyboard.press(tab);
         const link = page.locator('header a, footer a').nth(index);
+        const position = await link.evaluate((a) =>
+          [...document.links].indexOf(a as HTMLAnchorElement),
+        );
+        for (let i = 0; i <= position; i++) await page.keyboard.press(tab);
         await expect(link).toBeFocused();
         await expect(link).not.toHaveCSS('outline-style', 'none');
         await page.keyboard.press('Enter');

@@ -26,18 +26,31 @@ const legal = ['legalNotice', 'privacy'] as const;
 </footer>
 
 <style>
-  .content {
+  .content,
+  nav {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: center;
     column-gap: var(--space-1);
+  }
+
+  .content {
+    text-align: center;
     padding-block: var(--space-1);
     color: var(--color-text-muted);
   }
 
-  nav {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: var(--space-1);
+  @media (min-width: 40rem) {
+    .content,
+    nav {
+      flex-flow: row wrap;
+      justify-content: center;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .content {
+      justify-content: space-between;
+    }
   }
 </style>
