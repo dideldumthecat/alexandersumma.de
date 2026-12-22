@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { contact } from '../src/config';
+import { copy } from '../src/copy';
 import { langs, routes } from '../src/routes';
 import { expectOnGrid } from './grid';
 
@@ -7,7 +8,7 @@ const targets = [
   contact.linkedin,
   contact.github,
   `mailto:${contact.email}`,
-  ...(contact.phone ? [`https://wa.me/${contact.phone.replace(/\D/g, '')}`] : []),
+  ...(contact.phone ? [`tel:${contact.phone.replace(/\s/g, '')}`] : []),
 ];
 
 for (const lang of langs) {
@@ -36,11 +37,10 @@ for (const lang of langs) {
 
     const phone = lang === 'de' ? '06109 9667904' : '+49 6109 9667904';
 
-    test('labels the WhatsApp button with the number', async ({ page }) => {
+    test('labels the phone button with the verb and the number', async ({ page }) => {
       await page.goto(path);
-      await expect(page.getByRole('link', { name: `WhatsApp: ${phone}`, exact: true })).toHaveText(
-        phone,
-      );
+      const name = `${copy[lang].call}: ${phone}`;
+      await expect(page.getByRole('link', { name, exact: true })).toHaveText(phone);
     });
 
     test('draws the x three times and finishes within five seconds', async ({ page }) => {

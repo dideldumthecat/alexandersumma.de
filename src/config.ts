@@ -6,7 +6,7 @@ export const contact = {
   email: 'info@alexandersumma.de',
   linkedin: 'https://www.linkedin.com/in/alexander-summa',
   github: 'https://github.com/dideldumthecat',
-  // An empty string hides the WhatsApp button.
+  // An empty string hides the phone button.
   phone: '+49 6109 9667904',
 };
 

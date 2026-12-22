@@ -10,9 +10,11 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = copy[lang];
-const whatsapp = contact.phone.replace(/\D/g, '');
+const dial = contact.phone.replace(/\s/g, '');
 // German visitors get the national format.
-const phoneLabel = lang === 'de' ? contact.phone.replace('+49 ', '0') : contact.phone;
+const national = lang === 'de' ? contact.phone.replace('+49 ', '0') : contact.phone;
+// Non-breaking spaces keep the number together.
+const phoneLabel = national.replaceAll(' ', '\u00a0');
 ---
 
 <section class="contact">
@@ -47,10 +49,10 @@ const phoneLabel = lang === 'de' ? contact.phone.replace('+49 ', '0') : contact.
               {t.writeEmail}
             </a>
           </li>
-          {whatsapp && (
+          {dial && (
             <li>
-              <a href={`https://wa.me/${whatsapp}`} aria-label={`WhatsApp: ${phoneLabel}`}>
-                <Icon name="whatsapp" />
+              <a href={`tel:${dial}`} aria-label={`${t.call}: ${phoneLabel}`}>
+                <Icon name="phone" />
                 <span class="phone">{phoneLabel}</span>
               </a>
             </li>
