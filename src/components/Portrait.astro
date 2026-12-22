@@ -93,9 +93,14 @@ const { lang } = Astro.props;
     }
   }
 
-  /* A square as large as the viewport allows, 1 unit away from its edges. */
+  /* A square 1 unit away from the viewport edges. In nearly square windows it shrinks
+     further, to stay 1 unit away from the close button. */
   dialog {
-    --size: min(100% - 2 * var(--unit), 100dvh - 2 * var(--unit));
+    --size: min(
+      100% - 2 * var(--unit),
+      100dvh - 2 * var(--unit),
+      max(100%, 100dvh) - 8 * var(--unit)
+    );
 
     width: var(--size);
     max-width: none;
@@ -120,8 +125,9 @@ const { lang } = Astro.props;
     border-radius: var(--radius-card);
   }
 
+  /* Fixed: in the corner of the viewport, not of the dialog. */
   .close {
-    position: absolute;
+    position: fixed;
     top: var(--unit);
     right: var(--unit);
     display: grid;
@@ -131,8 +137,12 @@ const { lang } = Astro.props;
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background-color: var(--color-surface);
-    color: var(--color-text-strong);
+    background-color: var(--color-on-backdrop);
+    color: var(--color-on-backdrop-icon);
     font: inherit;
+
+    &:focus-visible {
+      outline-color: var(--color-on-backdrop);
+    }
   }
 </style>
