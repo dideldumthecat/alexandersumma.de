@@ -92,6 +92,7 @@ export const de = {
   moreInfo: 'Mehr Infos:',
   getInTouch: 'Kontakt aufnehmen:',
   writeEmail: 'E-Mail schreiben',
+  mailSubject: 'Anfrage über alexandersumma.de',
   call: 'Anrufen',
   notFound: { text: '404: Seite nicht gefunden', homeLink: 'Zur Startseite' },
   toggleTheme: 'Dark Mode',

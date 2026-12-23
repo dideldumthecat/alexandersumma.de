@@ -92,6 +92,7 @@ export const en: Copy = {
   moreInfo: 'More about me:',
   getInTouch: 'Get in touch:',
   writeEmail: 'Write an email',
+  mailSubject: 'Enquiry via alexandersumma.de',
   call: 'Call',
   notFound: { text: '404: Page not found', homeLink: 'Back to home' },
   toggleTheme: 'Dark Mode',

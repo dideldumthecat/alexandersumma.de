@@ -125,7 +125,7 @@ for (const { route, path, lang, other } of allPages) {
       }
     });
 
-    test('makes no request outside the local origin and runs only the theme script', async ({
+    test('makes no request outside the local origin and runs only its own scripts', async ({
       page,
       baseURL,
     }) => {
@@ -137,7 +137,10 @@ for (const { route, path, lang, other } of allPages) {
 
       expect(requests.filter((r) => !r.url.startsWith(`${baseURL}/`))).toEqual([]);
       expect(requests.filter((r) => r.type === 'script')).toEqual([]);
-      await expect(page.locator('script:not([type="application/ld+json"])')).toHaveCount(1);
+      // Only the start page has the mail subject script.
+      const own = route === 'home' ? 2 : 1;
+      await expect(page.locator('script:not([type="application/ld+json"])')).toHaveCount(own);
+      await expect(page.locator('script[data-subject-script]:not([src])')).toHaveCount(own - 1);
       await expect(page.locator('script[data-theme-script]:not([src])')).toHaveCount(1);
     });
 

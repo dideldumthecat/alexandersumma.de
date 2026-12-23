@@ -8,7 +8,7 @@ import { expectWholeUnits, phoneHref, tabKey, unit } from './helpers';
 const targets = [
   contact.linkedin,
   contact.github,
-  `mailto:${contact.email}`,
+  new RegExp(`^mailto:${contact.email}\\?subject=`),
   ...(phoneHref ? [phoneHref] : []),
 ];
 
@@ -54,6 +54,40 @@ for (const lang of langs) {
       const { pathname } = new URL(image!);
       expect(pathname).toMatch(new RegExp(`^/_astro/og-${lang}\\.[\\w-]+\\.png$`));
       expect((await request.get(pathname)).status(), pathname).toBe(200);
+    });
+
+    const subjectLink = 'a[href^="mailto:"]';
+
+    test('puts a new reference code in front of the mail subject on every load', async ({
+      page,
+    }) => {
+      const prefix = `mailto:${contact.email}?subject=`;
+      const codes = new Set<string>();
+      for (let load = 0; load < 3; load++) {
+        await page.goto(path);
+        const href = (await page.locator(subjectLink).getAttribute('href'))!;
+        expect(href.startsWith(prefix)).toBe(true);
+        expect(href).not.toContain('+');
+        const subject = decodeURIComponent(href.slice(prefix.length));
+        const [, code, rest] = /^\[#([2-9A-HJKMNP-Z]{4})\] (.*)$/.exec(subject)!;
+        expect(rest).toBe(copy[lang].mailSubject);
+        codes.add(code!);
+      }
+      // Two loads may draw the same code, all three practically never.
+      expect(codes.size).toBeGreaterThan(1);
+    });
+
+    test.describe('without JavaScript', () => {
+      test.use({ javaScriptEnabled: false });
+
+      test('keeps the mail subject, without a code', async ({ page }) => {
+        await page.goto(path);
+        const subject = encodeURIComponent(copy[lang].mailSubject);
+        await expect(page.locator(subjectLink)).toHaveAttribute(
+          'href',
+          `mailto:${contact.email}?subject=${subject}`,
+        );
+      });
     });
 
     test('names the heading including the drawn x', async ({ page }) => {
