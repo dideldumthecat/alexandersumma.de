@@ -22,7 +22,9 @@ const [leadStart, leadEnd] = copy[lang].lead.split('*');
   <h1>
     {before} <HandDrawnX /> {after}
   </h1>
-  <p class="subline">{copy[lang].tagline}</p>
+  <p class="subline">
+    {copy[lang].tagline.map((sentence, i) => [i > 0 && ' ', <span>{sentence}</span>])}
+  </p>
   <p class="lead">
     {leadStart}
     <span class="mark">*</span>
@@ -92,6 +94,11 @@ const [leadStart, leadEnd] = copy[lang].lead.split('*');
     font-weight: 500;
     line-height: var(--line-height-subline);
     text-wrap: balance;
+
+    /* Lines break between sentences before they break inside one. */
+    & span {
+      display: inline-block;
+    }
   }
 
   .lead {

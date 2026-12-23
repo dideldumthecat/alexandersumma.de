@@ -204,6 +204,42 @@ for (const lang of langs) {
       });
     }
 
+    for (const width of [320, 390, 768, 1440]) {
+      test(`keeps the emoticon with its word at ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        await page.evaluate(() => document.fonts.ready);
+        const lines = await page.getByText(/icon\s;/i).evaluate((note) => {
+          const walker = document.createTreeWalker(note, NodeFilter.SHOW_TEXT);
+          let node = walker.nextNode() as Text;
+          while (!/icon/i.test(node.data)) node = walker.nextNode() as Text;
+          const range = document.createRange();
+          range.setStart(node, node.data.search(/icon/i));
+          range.setEnd(node, node.data.lastIndexOf(')') + 1);
+          return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+        });
+        expect(lines).toBe(1);
+      });
+    }
+
+    test('starts the second subline sentence on a new line', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 900 });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const subline = page.locator('.subline');
+      await expect(subline).toHaveText(copy[lang].tagline.join(' '));
+      const [first, second] = await subline.locator('span').evaluateAll((sentences) =>
+        sentences.map((sentence) => {
+          const { top, bottom, height } = sentence.getBoundingClientRect();
+          return { top, bottom, lines: height / parseFloat(getComputedStyle(sentence).lineHeight) };
+        }),
+      );
+      // Each sentence fits on a line of its own.
+      expect(first!.lines).toBeCloseTo(1, 1);
+      expect(second!.lines).toBeCloseTo(1, 1);
+      expect(second!.top).toBeGreaterThanOrEqual(first!.bottom - 1);
+    });
+
     test('draws the x three times and finishes within five seconds', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.goto(path);
