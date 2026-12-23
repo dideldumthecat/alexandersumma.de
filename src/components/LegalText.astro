@@ -37,16 +37,38 @@ const { lang, route } = Astro.props;
 
 <style>
   .legal {
+    position: relative;
+    /* Keeps the margin of the first h2 inside, so the rectangle starts from a known edge. */
+    display: flow-root;
     max-width: calc(24 * var(--unit));
     overflow-wrap: anywhere;
     -webkit-hyphens: auto;
     hyphens: auto;
   }
 
+  /* Clears the dots behind the text, half a unit beyond it, so that no dot is cut. Below
+     40rem it spans the viewport. */
+  .legal::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: calc(var(--space-2) - var(--unit) / 2);
+    bottom: calc(var(--unit) / -2);
+    left: calc(-1 * var(--content-left));
+    right: calc(100% + var(--content-left) - 100cqi);
+    background-color: var(--color-surface);
+  }
+
   /* Below 40rem the tools below already keep this distance. */
   @media (width >= 40rem) {
     .legal {
       padding-bottom: var(--space-2);
+    }
+
+    .legal::before {
+      bottom: calc(var(--space-2) - var(--unit) / 2);
+      left: calc(var(--unit) / -2);
+      right: calc(var(--unit) / -2);
     }
   }
 
