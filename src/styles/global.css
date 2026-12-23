@@ -25,6 +25,7 @@
   --font-size-body: 1rem;
   --font-size-name: 1.125rem;
   --font-size-section: 1.375rem;
+  --font-size-subsection: 1.125rem;
   --font-size-title: clamp(1.75rem, 1.25rem + 2vw, 3.5rem);
   --font-size-button: 1.0625rem;
   /* From 40rem up the hero and card title sizes follow this one. */

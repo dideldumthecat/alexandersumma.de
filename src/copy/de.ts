@@ -1,5 +1,6 @@
 /** A string is a paragraph, a list of lines is an address. */
-export type LegalSection = { heading: string; blocks: (string | string[])[] };
+type LegalBlock = string | string[] | { subheading: string };
+export type LegalSection = { heading: string; blocks: LegalBlock[] };
 
 /* {name}, {address}, {email} and {phone} come from the config, **…** is strong. */
 const legal: Record<'legalNotice' | 'privacy', LegalSection[]> = {
@@ -23,7 +24,7 @@ const legal: Record<'legalNotice' | 'privacy', LegalSection[]> = {
       blocks: [
         'Die Website liegt bei der IONOS SE, Elgendorfer Str. 57, 56410 Montabaur. IONOS verarbeitet die Daten in meinem Auftrag (Art. 28 DSGVO).',
         'Beim Aufruf wird Ihre IP-Adresse technisch verarbeitet, um die Seite auszuliefern. In den Logfiles steht sie nur anonymisiert. Außerdem werden protokolliert: aufgerufene Seite oder Datei, Uhrzeit, Referrer, Browser, Betriebssystem und Gerätetyp. Zweck ist der sichere und fehlerfreie Betrieb. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Die Logdaten werden höchstens 8 Wochen aufbewahrt.',
-        'IONOS erstellt aus diesen Daten außerdem eine Zugriffsstatistik ohne Cookies, die keine Rückschlüsse auf einzelne Personen zulässt.',
+        'IONOS erstellt aus diesen Daten außerdem eine Zugriffsstatistik ohne Cookies. Die IP-Adresse wird dafür direkt nach der Übermittlung anonymisiert und nur zur Bestimmung des ungefähren Zugriffsorts genutzt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Verbesserung der Website).',
       ],
     },
     {
@@ -36,7 +37,7 @@ const legal: Record<'legalNotice' | 'privacy', LegalSection[]> = {
     {
       heading: '5. Farbschema',
       blocks: [
-        'Wenn Sie zwischen hellem und dunklem Farbschema wechseln, speichert Ihr Browser die Wahl für die laufende Browser-Sitzung in diesem Tab (Session Storage). Sie wird nicht an mich übertragen und beim Schließen des Tabs gelöscht. Die Speicherung ist für die von Ihnen gewünschte Funktion erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).',
+        'Wenn Sie zwischen hellem und dunklem Farbschema wechseln, speichert Ihr Browser die Wahl für die laufende Browser-Sitzung in diesem Tab (Session Storage). Sie wird nicht an mich übertragen und beim Schließen des Tabs gelöscht. Die Speicherung ist für die von Ihnen gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).',
       ],
     },
     {
@@ -49,7 +50,9 @@ const legal: Record<'legalNotice' | 'privacy', LegalSection[]> = {
       heading: '7. Ihre Rechte',
       blocks: [
         'Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit (Art. 15 bis 18 und 20 DSGVO).',
-        '**Widerspruchsrecht:** Verarbeitungen auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, widersprechen (Art. 21 DSGVO). Ich verarbeite die Daten dann nicht mehr, es sei denn, es gibt zwingende schutzwürdige Gründe oder die Verarbeitung dient Rechtsansprüchen.',
+        { subheading: 'Widerspruchsrecht (Art. 21 DSGVO)' },
+        '**Verarbeitungen auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO können Sie jederzeit aus Gründen, die sich aus Ihrer besonderen Situation ergeben, widersprechen.** Ich verarbeite die Daten dann nicht mehr, es sei denn, es gibt zwingende schutzwürdige Gründe, die Ihre Interessen überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen.',
+        { subheading: 'Beschwerderecht' },
         'Sie können sich außerdem bei einer Aufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit, Postfach 3163, 65021 Wiesbaden, poststelle@datenschutz.hessen.de.',
         'Stand: Dezember 2026',
       ],

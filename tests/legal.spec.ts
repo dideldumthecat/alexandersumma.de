@@ -7,14 +7,17 @@ import { expectOnGrid } from './grid';
 const legal = ['legalNotice', 'privacy'] as const;
 
 for (const route of legal) {
-  test(`${route} has the same number of sections in both languages`, async ({ page }) => {
-    const counts: number[] = [];
+  test(`${route} has the same headings in both languages`, async ({ page }) => {
+    const counts: number[][] = [];
     for (const lang of langs) {
       await page.goto(routes[route][lang]);
-      counts.push(await page.getByRole('heading', { level: 2 }).count());
+      counts.push([
+        await page.getByRole('heading', { level: 2 }).count(),
+        await page.getByRole('heading', { level: 3 }).count(),
+      ]);
     }
-    expect(counts[0]).toBe(copy.de.legal[route].length);
-    expect(counts[1]).toBe(counts[0]);
+    expect(counts[0]![0]).toBe(copy.de.legal[route].length);
+    expect(counts[1]).toEqual(counts[0]);
   });
 
   for (const lang of langs) {

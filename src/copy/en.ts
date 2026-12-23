@@ -24,7 +24,7 @@ const legal: Copy['legal'] = {
       blocks: [
         'The website is hosted by IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Germany. IONOS processes the data on my behalf (Art. 28 GDPR).',
         'When you visit, your IP address is processed technically in order to deliver the page. In the log files it appears only in anonymised form. The following is also logged: requested page or file, time, referrer, browser, operating system and device type. The purpose is secure and error-free operation. The legal basis is Art. 6(1)(f) GDPR. Log data is kept for no longer than 8 weeks.',
-        'IONOS also uses this data to produce access statistics without cookies, which do not allow individuals to be identified.',
+        'IONOS also uses this data to produce access statistics without cookies. For this purpose, the IP address is anonymised immediately after transmission and used only to determine the approximate location of access. The legal basis is Art. 6(1)(f) GDPR (improving the website).',
       ],
     },
     {
@@ -37,7 +37,7 @@ const legal: Copy['legal'] = {
     {
       heading: '5. Colour scheme',
       blocks: [
-        'If you switch between the light and dark colour scheme, your browser stores the choice for the current browser session in this tab (session storage). It is not sent to me and is deleted when you close the tab. Storing it is necessary for the function you requested (Section 25(2) no. 2 TDDDG).',
+        'If you switch between the light and dark colour scheme, your browser stores the choice for the current browser session in this tab (session storage). It is not sent to me and is deleted when you close the tab. Storing it is strictly necessary for the function you requested (Section 25(2) no. 2 TDDDG).',
       ],
     },
     {
@@ -50,7 +50,9 @@ const legal: Copy['legal'] = {
       heading: '7. Your rights',
       blocks: [
         'You have the right of access, rectification, erasure, restriction of processing and data portability (Art. 15 to 18 and 20 GDPR).',
-        '**Right to object:** You may object, on grounds relating to your particular situation, to processing based on Art. 6(1)(f) GDPR (Art. 21 GDPR). I will then stop processing the data unless there are compelling legitimate grounds or the processing serves legal claims.',
+        { subheading: 'Right to object (Art. 21 GDPR)' },
+        '**You may object at any time, on grounds relating to your particular situation, to processing based on Art. 6(1)(f) GDPR.** I will then stop processing the data unless there are compelling legitimate grounds that override your interests, or the processing serves to establish, exercise or defend legal claims.',
+        { subheading: 'Right to lodge a complaint' },
         'You also have the right to lodge a complaint with a supervisory authority, for example the Hessian Commissioner for Data Protection and Freedom of Information, Postfach 3163, 65021 Wiesbaden, Germany, poststelle@datenschutz.hessen.de.',
         'Last updated: December 2026',
       ],
