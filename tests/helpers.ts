@@ -49,8 +49,11 @@ export const lineCount = (element: Locator) =>
     return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
   });
 
+// Styles are set through the CSSOM, as the content security policy blocks injected style tags.
 export const enlargeText = (page: Page) =>
-  page.addStyleTag({ content: 'html { font-size: 200% }' });
+  page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
 
 export const horizontalOverflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

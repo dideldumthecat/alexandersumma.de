@@ -205,7 +205,9 @@ for (const lang of langs) {
           await page.setViewportSize({ width, height: 500 });
           await page.goto(routes[route][lang]);
           // Room to scroll every link under the header, also on a short page.
-          await page.addStyleTag({ content: 'main { padding-bottom: 100vh }' });
+          await page.locator('main').evaluate((main) => {
+            main.style.paddingBottom = '100vh';
+          });
           await page.evaluate(() => document.fonts.ready);
           const links = page.locator('main a');
           const count = await links.count();

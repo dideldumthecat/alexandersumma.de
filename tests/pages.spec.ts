@@ -26,6 +26,39 @@ test('serves a sitemap of the start pages and a robots.txt that names it', async
   expect(robots).toBe(`User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
 });
 
+test('violates no content security policy, also with dark mode and the toggle', async ({
+  page,
+}) => {
+  const violations: string[] = [];
+  await page.exposeFunction('reportViolation', (violation: string) => violations.push(violation));
+  await page.addInitScript(() => {
+    addEventListener('securitypolicyviolation', (event) => {
+      const report = (window as unknown as { reportViolation: (text: string) => void })
+        .reportViolation;
+      report(`${location.pathname}: ${event.violatedDirective} ${event.blockedURI}`);
+    });
+  });
+  await page.emulateMedia({ colorScheme: 'dark' });
+
+  for (const { path } of allPages) {
+    await page.goto(path);
+    // The policy comes first, so that it governs everything after it.
+    await expect(page.locator('head > :nth-child(2)')).toHaveAttribute(
+      'http-equiv',
+      'content-security-policy',
+    );
+    await expect(page.locator('meta[http-equiv]')).not.toHaveAttribute('content', /unsafe-/);
+    // The theme script ran: without it there is no toggle.
+    await page.locator('.theme-toggle:visible').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.locator('.theme-toggle:visible').click();
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForLoadState('networkidle');
+  }
+
+  expect(violations).toEqual([]);
+});
+
 for (const { route, path, lang, other } of allPages) {
   test.describe(`${path} (${lang})`, () => {
     test('loads with the right language, one h1 and no console errors', async ({ page }) => {
@@ -39,6 +72,29 @@ for (const { route, path, lang, other } of allPages) {
       await expect(page).toHaveTitle(/\S/);
       await expect(page.locator('h1')).toHaveCount(1);
       expect(errors).toEqual([]);
+    });
+
+    test('serves every linked icon and social image, hashed except favicon.ico', async ({
+      page,
+      request,
+    }) => {
+      await page.goto(path);
+      const urls = await page
+        .locator('link[rel$="icon"], meta[property="og:image"]')
+        .evaluateAll((tags) =>
+          tags.map((tag) => tag.getAttribute('href') ?? tag.getAttribute('content')!),
+        );
+      expect(urls).toHaveLength(route === 'home' ? 4 : 3);
+
+      for (const url of urls) {
+        // Social image URLs are absolute, on the live site; only their path is requested here.
+        const { pathname } = new URL(url, origin);
+        expect(url).toBe(url.startsWith('/') ? pathname : origin + pathname);
+        if (pathname !== '/favicon.ico') {
+          expect(pathname).toMatch(/^\/_astro\/[\w-]+\.[\w-]{8}\.(png|svg)$/);
+        }
+        expect((await request.get(pathname)).status(), pathname).toBe(200);
+      }
     });
 
     test('is indexable only if it is the start page', async ({ page }) => {

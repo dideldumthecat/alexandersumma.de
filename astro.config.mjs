@@ -1,5 +1,7 @@
 import { defineConfig, fontProviders } from 'astro/config';
-import { rename, rmdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { glob, readFile, rename, rmdir, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 
 // Browser floor: Chrome 111, Safari 16.4, Firefox 128 (lightningcss encodes major << 16 | minor << 8).
 const targets = {
@@ -34,10 +36,53 @@ const flatEnglish404 = {
   },
 };
 
+// Astro neither hashes `is:inline` scripts nor puts its policy first in the head. The theme script
+// is the only script, so its hash, taken from the built page, is the whole `script-src`.
+const finishCsp = {
+  name: 'finish-csp',
+  hooks: {
+    'astro:build:done': async ({ dir }) => {
+      const root = fileURLToPath(dir);
+      for await (const name of glob('**/*.html', { cwd: root })) {
+        const file = `${root}/${name}`;
+        const html = await readFile(file, 'utf8');
+        const [policy] = html.match(/<meta http-equiv="content-security-policy"[^>]*>/) ?? [];
+        const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+        const charset = '<meta charset="utf-8">';
+        if (
+          !policy ||
+          !html.includes(charset) ||
+          scripts.length !== 1 ||
+          !scripts[0][1].includes('data-theme-script')
+        ) {
+          throw new Error(`${name}: expected a policy, a charset and only the theme script`);
+        }
+        const hash = createHash('sha256').update(scripts[0][2]).digest('base64');
+        const complete = policy.replace(/script-src [^;]*;/, `script-src 'sha256-${hash}';`);
+        await writeFile(
+          file,
+          html.replace(policy, '').replace(charset, () => charset + complete),
+        );
+      }
+    },
+  },
+};
+
 export default defineConfig({
   site: 'https://www.alexandersumma.de',
   output: 'static',
-  integrations: [flatEnglish404],
+  integrations: [flatEnglish404, finishCsp],
+  security: {
+    csp: {
+      directives: [
+        "default-src 'none'",
+        "img-src 'self'",
+        "font-src 'self'",
+        "base-uri 'none'",
+        "form-action 'none'",
+      ],
+    },
+  },
   fonts: [
     // Its fallback faces are in global.css: Astro's synthesize weight 600 from a regular font,
     // which is too wide.
