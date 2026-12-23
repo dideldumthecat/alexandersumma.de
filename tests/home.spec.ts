@@ -52,7 +52,7 @@ for (const lang of langs) {
       // The URL is absolute on the live site, so only its path is requested here.
       const image = await page.locator('meta[property="og:image"]').getAttribute('content');
       const { pathname } = new URL(image!);
-      expect(pathname).toBe(`/og-${lang}.png`);
+      expect(pathname).toMatch(new RegExp(`^/_astro/og-${lang}\\.[\\w-]+\\.png$`));
       expect((await request.get(pathname)).status(), pathname).toBe(200);
     });
 
