@@ -116,7 +116,15 @@ for (const lang of langs) {
           await page.goto(routes[route][lang]);
           const first = page.locator(route === 'home' ? '.bars' : 'main h1');
           const header = (await page.locator('header').boundingBox())!;
-          const top = (await first.boundingBox())!.y - (header.y + header.height);
+          // The visible edge of a title is the top of its capitals, not its line box.
+          const inset =
+            route === 'home'
+              ? 0
+              : await first.evaluate((title) => {
+                  const { lineHeight, fontSize } = getComputedStyle(title);
+                  return parseFloat(lineHeight) / 2 - 0.354 * parseFloat(fontSize);
+                });
+          const top = (await first.boundingBox())!.y + inset - (header.y + header.height);
           expect(Math.abs(top - units * 24)).toBeLessThan(1);
           if (width < 1024) continue;
           const line = await page.evaluate(() =>

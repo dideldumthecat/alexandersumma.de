@@ -100,10 +100,11 @@ const { href: dial, label: phoneLabel } = phone(lang);
     }
   }
 
-  /* The capitals of the display font start 0.354em above the middle of the line. The top
-     margin moves them to the padding edge; the bottom margin keeps the buttons on the grid. */
+  /* The top margin moves the capitals to the padding edge; the bottom margin keeps the
+     buttons on the grid. */
   h2 {
-    margin: calc(0.354em - var(--line-height-heading) / 2) 0 calc(var(--space-1) - 0.354em);
+    margin: calc(var(--display-cap-rise) - var(--line-height-heading) / 2) 0
+      calc(var(--space-1) - var(--display-cap-rise));
     font-family: var(--font-display);
     font-size: var(--font-size-card-title);
     font-weight: 500;

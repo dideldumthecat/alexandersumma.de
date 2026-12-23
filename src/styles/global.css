@@ -34,6 +34,8 @@
   --font-size-subline: 1.375rem;
   --font-size-lead: 1.125rem;
   --font-size-card-title: 1.25rem;
+  /* The capitals of the display font start this far above the middle of the line. */
+  --display-cap-rise: 0.354em;
   --line-height-text: var(--unit);
   --line-height-h1: calc(2 * var(--unit));
   --line-height-subline: var(--unit);
@@ -211,7 +213,9 @@ body {
   }
 }
 
+/* A flow root, so that the margin of the first child does not move main itself. */
 main {
+  display: flow-root;
   flex: 1;
 }
 

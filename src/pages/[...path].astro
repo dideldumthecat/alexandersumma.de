@@ -38,8 +38,11 @@ const { lang, route } = Astro.props;
 </Base>
 
 <style>
+  /* The capitals start at the content spacing; the bottom margin moves what follows up by
+     one unit, which keeps it on the grid. */
   h1 {
-    margin: var(--content-space) 0 0;
+    margin: calc(var(--content-space) + var(--display-cap-rise) - var(--line-height-title) / 2) 0
+      calc(var(--line-height-title) / 2 - var(--display-cap-rise) - var(--unit));
     color: var(--color-text-strong);
     font-family: var(--font-display);
     font-size: var(--font-size-title);
