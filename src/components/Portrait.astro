@@ -1,148 +1,23 @@
 ---
 import { Image } from 'astro:assets';
 import avatar from '../assets/portrait-avatar.jpg';
-import portrait from '../assets/portrait.jpg';
 import { site } from '../config';
-import { copy } from '../copy';
-import type { Lang } from '../routes';
-import Icon from './Icon.astro';
-
-interface Props {
-  lang: Lang;
-}
-
-const { lang } = Astro.props;
 ---
 
-<button
-  type="button"
-  class="portrait-button circle"
-  popovertarget="portrait"
-  aria-label={copy[lang].enlargePhoto}
->
-  <Image src={avatar} alt="" widths={[48, 96, 144]} sizes="(width < 40rem) 40px, 48px" />
-</button>
-<span class="portrait-static circle">
-  <Image src={avatar} alt={site.name} widths={[48, 96, 144]} sizes="(width < 40rem) 40px, 48px" />
-</span>
-
-<dialog id="portrait" popover="auto" aria-label={site.name}>
-  <Image
-    class="large"
-    src={portrait}
-    alt={site.name}
-    widths={[640, 960, 1440, 2048, 2899]}
-    sizes="min(100vw, 100vh)"
-    quality={85}
-    loading="lazy"
-    fetchpriority="low"
-  />
-  <button
-    type="button"
-    class="close"
-    popovertarget="portrait"
-    popovertargetaction="hide"
-    aria-label={copy[lang].close}
-  >
-    <Icon name="x" />
-  </button>
-</dialog>
+<Image
+  class="portrait"
+  src={avatar}
+  alt={site.name}
+  widths={[48, 96, 144]}
+  sizes="(width < 40rem) 40px, 48px"
+/>
 
 <style>
-  .circle {
+  .portrait {
+    display: block;
     flex: none;
     width: var(--portrait-size);
     height: var(--portrait-size);
-    padding: 0;
-    border: 0;
     border-radius: 50%;
-    background: none;
-
-    & img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-    }
-  }
-
-  button {
-    cursor: pointer;
-
-    &:focus-visible {
-      outline: 2px solid var(--color-text-strong);
-      outline-offset: 2px;
-    }
-  }
-
-  .portrait-button {
-    display: none;
-  }
-
-  .portrait-static {
-    display: block;
-  }
-
-  @supports selector(:popover-open) {
-    .portrait-button {
-      display: block;
-    }
-
-    .portrait-static {
-      display: none;
-    }
-  }
-
-  /* A square 1 unit away from the viewport edges. In nearly square windows it shrinks
-     further, to stay 1 unit away from the close button. */
-  dialog {
-    --size: min(
-      100% - 2 * var(--unit),
-      100dvh - 2 * var(--unit),
-      max(100%, 100dvh) - 8 * var(--unit)
-    );
-
-    width: var(--size);
-    max-width: none;
-    height: fit-content;
-    max-height: none;
-    padding: 0;
-    overflow: visible;
-    border: 0;
-    border-radius: var(--radius-card);
-    background-color: var(--color-card);
-
-    &::backdrop {
-      background-color: var(--color-backdrop);
-    }
-  }
-
-  .large {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    border-radius: var(--radius-card);
-  }
-
-  /* Fixed: in the corner of the viewport, not of the dialog. */
-  .close {
-    position: fixed;
-    top: var(--unit);
-    right: var(--unit);
-    display: grid;
-    place-items: center;
-    width: var(--space-2);
-    height: var(--space-2);
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background-color: var(--color-on-backdrop);
-    color: var(--color-on-backdrop-icon);
-    font: inherit;
-
-    &:focus-visible {
-      outline-color: var(--color-on-backdrop);
-    }
   }
 </style>

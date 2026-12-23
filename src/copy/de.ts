@@ -12,8 +12,6 @@ export const de = {
   writeEmail: 'E-Mail schreiben',
   call: 'Anrufen',
   toggleTheme: 'Farbschema wechseln',
-  enlargePhoto: 'Foto vergrößern',
-  close: 'Schließen',
   otherLanguage: 'English',
   otherLanguageShort: 'EN',
   languageNav: 'Sprache',

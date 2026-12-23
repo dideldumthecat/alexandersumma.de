@@ -10,9 +10,6 @@
   --color-card: light-dark(#ffffff, #232428);
   --color-contact: light-dark(#111111, #f2f2f2);
   --color-on-contact: light-dark(#ffffff, #111111);
-  /* The same in both themes: these sit on the dark backdrop. */
-  --color-on-backdrop: #f4f4f4;
-  --color-on-backdrop-icon: #111111;
   --color-blue: #588df3;
   --color-pink: #ef7fdf;
   --color-amber: #f4bc5a;
@@ -129,12 +126,6 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-}
-
-/* Older browsers don't let ::backdrop inherit from the root. */
-:root,
-::backdrop {
-  --color-backdrop: rgb(0 0 0 / 75%);
 }
 
 *,

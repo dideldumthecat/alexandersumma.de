@@ -80,10 +80,10 @@ for (const { route, path, lang, other } of pages) {
           // centered in the remaining height, off the grid.
           await expectOnGrid(
             page,
-            ['header .content', '.portrait-button', 'main', 'footer .content'],
+            ['header .content', '.portrait', 'main', 'footer .content'],
             [],
             width < 640
-              ? ['.portrait-button left', '.portrait-button top', '.portrait-button bottom']
+              ? ['.portrait left', '.portrait top', '.portrait bottom']
               : ['footer .content top', 'footer .content bottom'],
           );
         });

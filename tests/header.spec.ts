@@ -17,7 +17,7 @@ for (const lang of langs) {
           header.getByRole('link', { name: copy[lang].otherLanguage }),
           header.getByRole('button', { name: copy[lang].toggleTheme }),
           header.getByText(site.name, { exact: true }),
-          header.getByRole('button', { name: copy[lang].enlargePhoto }),
+          header.getByRole('img', { name: site.name }),
         ];
         const boxes: { x: number; y: number; width: number; height: number }[] = [];
         for (const item of items) {
@@ -90,7 +90,7 @@ for (const lang of langs) {
         const link = await box(header.getByRole('link', { name: copy[lang].otherLanguage }));
         const toggle = await box(header.getByRole('button', { name: copy[lang].toggleTheme }));
         const name = await box(header.getByText(site.name, { exact: true }));
-        const photo = await box(header.getByRole('button', { name: copy[lang].enlargePhoto }));
+        const photo = await box(header.getByRole('img', { name: site.name }));
         expect(Math.abs(photo.x + photo.width - (content.x + content.width))).toBeLessThan(1);
         if (grouped) {
           const toName = name.x - (toggle.x + toggle.width);

@@ -14,8 +14,6 @@ export const en: Copy = {
   writeEmail: 'Write an email',
   call: 'Call',
   toggleTheme: 'Switch color theme',
-  enlargePhoto: 'Enlarge photo',
-  close: 'Close',
   otherLanguage: 'Deutsch',
   otherLanguageShort: 'DE',
   languageNav: 'Language',
