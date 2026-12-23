@@ -26,15 +26,17 @@ const { href: dial } = phone(lang);
       <h2>{t.moreInfo}</h2>
       <ul>
         <li>
-          <a href={contact.linkedin}>
+          <a href={contact.linkedin} target="_blank" rel="noopener">
             <Icon name="linkedin" />
             LinkedIn
+            <span class="visually-hidden">{t.newTab}</span>
           </a>
         </li>
         <li>
-          <a href={contact.github}>
+          <a href={contact.github} target="_blank" rel="noopener">
             <Icon name="github" />
             GitHub
+            <span class="visually-hidden">{t.newTab}</span>
           </a>
         </li>
       </ul>
@@ -152,6 +154,15 @@ const { href: dial } = phone(lang);
     }
   }
 
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   li {
     display: grid;
     min-width: 0;
@@ -159,6 +170,7 @@ const { href: dial } = phone(lang);
 
   /* Buttons use the two card colors: outlined or filled, swapped on hover. */
   a {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;

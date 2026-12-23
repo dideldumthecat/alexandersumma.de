@@ -94,6 +94,7 @@ export const de = {
   writeEmail: 'E-Mail schreiben',
   mailSubject: 'Anfrage über alexandersumma.de',
   call: 'Anrufen',
+  newTab: '(öffnet in neuem Tab)',
   notFound: { text: '404: Seite nicht gefunden', homeLink: 'Zur Startseite' },
   toggleTheme: 'Dark Mode',
   otherLanguage: 'English',

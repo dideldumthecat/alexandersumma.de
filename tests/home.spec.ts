@@ -16,6 +16,21 @@ for (const lang of langs) {
   const path = routes.home[lang];
 
   test.describe(`start page (${lang})`, () => {
+    test('opens only the profile links in a new tab and announces it', async ({ page }) => {
+      await page.goto(path);
+      const main = page.getByRole('main');
+      for (const [label, href] of [
+        ['LinkedIn', contact.linkedin],
+        ['GitHub', contact.github],
+      ] as const) {
+        const link = main.getByRole('link', { name: `${label} ${copy[lang].newTab}`, exact: true });
+        await expect(link).toHaveAttribute('href', href);
+        await expect(link).toHaveAttribute('target', '_blank');
+        await expect(link).toHaveAttribute('rel', 'noopener');
+      }
+      await expect(page.locator('a[target]')).toHaveCount(2);
+    });
+
     for (const width of geometryWidths(lang, [320, 1023, 1440])) {
       test(`hero and cards sit on the dot grid at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });

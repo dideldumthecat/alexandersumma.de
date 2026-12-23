@@ -94,6 +94,7 @@ export const en: Copy = {
   writeEmail: 'Write an email',
   mailSubject: 'Enquiry via alexandersumma.de',
   call: 'Call',
+  newTab: '(opens in a new tab)',
   notFound: { text: '404: Page not found', homeLink: 'Back to home' },
   toggleTheme: 'Dark Mode',
   otherLanguage: 'Deutsch',
