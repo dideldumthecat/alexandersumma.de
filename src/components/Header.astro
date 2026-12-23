@@ -77,7 +77,8 @@ const { lang, route } = Astro.props;
     align-items: center;
   }
 
-  /* The drawn chevron starts 68 of 256 icon units into its box. */
+  /* The drawn chevron spans 68 to 172 of the 256 icon units of its box. Its left edge sits
+     on the content edge, from 64rem up its center. */
   .back {
     position: relative;
     width: var(--unit);
@@ -124,6 +125,12 @@ const { lang, route } = Astro.props;
 
     .header-tools {
       margin-right: auto;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .back {
+      margin-left: calc(var(--unit) * -120 / 256);
     }
   }
 

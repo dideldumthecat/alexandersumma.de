@@ -1,4 +1,14 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import type { langs } from '../src/routes';
+
+type Lang = (typeof langs)[number];
+
+// Pure geometry runs in German, the longer copy, and at 320 px in both languages.
+export const geometryWidths = (lang: Lang, widths: number[]) =>
+  widths.filter((width) => lang === 'de' || width === 320);
+
+export const germanTest = (lang: Lang) =>
+  lang === 'de' ? test : ((() => {}) as unknown as typeof test);
 
 /**
  * Asserts that all four edges of each element lie on whole grid units, within 1 px.

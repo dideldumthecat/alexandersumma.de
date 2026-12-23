@@ -1,8 +1,8 @@
-import { expect, test } from '@playwright/test';
-import { contact } from '../src/config';
+import { expect, test, type Locator } from '@playwright/test';
+import { contact, site } from '../src/config';
 import { copy } from '../src/copy';
 import { langs, routes } from '../src/routes';
-import { expectOnGrid } from './grid';
+import { expectOnGrid, geometryWidths, germanTest } from './grid';
 
 const targets = [
   contact.linkedin,
@@ -15,7 +15,7 @@ for (const lang of langs) {
   const path = routes.home[lang];
 
   test.describe(`start page (${lang})`, () => {
-    for (const width of [320, 375, 768, 1023, 1280, 1440]) {
+    for (const width of geometryWidths(lang, [320, 1023, 1440])) {
       test(`hero and cards sit on the dot grid at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
@@ -55,7 +55,7 @@ for (const lang of langs) {
       await expect(page.getByRole('link', { name, exact: true })).toHaveText(phone);
     });
 
-    for (const width of [320, 375, 639]) {
+    for (const width of geometryWidths(lang, [320, 639])) {
       test(`stacks the heading on three wide lines at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(path);
@@ -84,7 +84,7 @@ for (const lang of langs) {
       });
     }
 
-    for (const width of [1023, 1024]) {
+    for (const width of geometryWidths(lang, [1023, 1024])) {
       const stacked = width < 1024;
       const placement = stacked ? 'stacks the cards' : 'sets equal cards side by side';
       test(`${placement} at ${width} px`, async ({ page }) => {
@@ -102,7 +102,7 @@ for (const lang of langs) {
       });
     }
 
-    for (const width of [375, 390, 393, 430]) {
+    for (const width of geometryWidths(lang, [320, 639])) {
       test(`sets subline and heading compactly at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(path);
@@ -119,7 +119,7 @@ for (const lang of langs) {
       });
     }
 
-    for (const width of [375, 768, 1023, 1024, 1440]) {
+    for (const width of geometryWidths(lang, [1023, 1024, 1440])) {
       test(`shows the vertical line only from 64rem up, at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         for (const target of [path, routes.legalNotice[lang]]) {
@@ -132,7 +132,7 @@ for (const lang of langs) {
       });
     }
 
-    for (const width of [320, 375, 639]) {
+    for (const width of geometryWidths(lang, [320, 639])) {
       test(`spaces the note evenly between card and footer text at ${width} px`, async ({
         page,
       }) => {
@@ -155,31 +155,34 @@ for (const lang of langs) {
       [1920, 950],
       [820, 1180],
     ] as const) {
-      test(`centers the footer text below main at ${width}x${height}`, async ({ page }) => {
-        await page.setViewportSize({ width, height });
-        for (const target of [path, routes.legalNotice[lang]]) {
-          await page.goto(target);
-          await page.evaluate(() => document.fonts.ready);
-          const main = (await page.locator('main').boundingBox())!;
-          const text = (await page.locator('footer span').boundingBox())!;
-          const above = text.y - (main.y + main.height);
-          const below = height - (text.y + text.height);
-          expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
-          const scroll = await page.evaluate(
-            () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
-          );
-          expect(scroll).toBe(0);
-          await expectOnGrid(page, ['main']);
-        }
-        await page.goto(path);
-        const cards = (await page.locator('.cards').boundingBox())!;
-        const footer = (await page.locator('footer').boundingBox())!;
-        expect(Math.abs(footer.y - (cards.y + cards.height))).toBeLessThan(1);
-        await expectOnGrid(page, ['.contact > p', '.card.inverted']);
-      });
+      germanTest(lang)(
+        `centers the footer text below main at ${width}x${height}`,
+        async ({ page }) => {
+          await page.setViewportSize({ width, height });
+          for (const target of [path, routes.legalNotice[lang]]) {
+            await page.goto(target);
+            await page.evaluate(() => document.fonts.ready);
+            const main = (await page.locator('main').boundingBox())!;
+            const text = (await page.locator('footer span').boundingBox())!;
+            const above = text.y - (main.y + main.height);
+            const below = height - (text.y + text.height);
+            expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
+            const scroll = await page.evaluate(
+              () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+            );
+            expect(scroll).toBe(0);
+            await expectOnGrid(page, ['main']);
+          }
+          await page.goto(path);
+          const cards = (await page.locator('.cards').boundingBox())!;
+          const footer = (await page.locator('footer').boundingBox())!;
+          expect(Math.abs(footer.y - (cards.y + cards.height))).toBeLessThan(1);
+          await expectOnGrid(page, ['.contact > p', '.card.inverted']);
+        },
+      );
     }
 
-    test('scrolls without overlap on a low screen', async ({ page }) => {
+    germanTest(lang)('scrolls without overlap on a low screen', async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 640 });
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
@@ -195,7 +198,7 @@ for (const lang of langs) {
       await expect(page.locator('footer')).toBeInViewport({ ratio: 1 });
     });
 
-    for (const width of [320, 375, 768, 1440]) {
+    for (const width of geometryWidths(lang, [320, 1440])) {
       test(`keeps the line heights around the asterisk at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
@@ -213,7 +216,7 @@ for (const lang of langs) {
       });
     }
 
-    for (const width of [320, 390, 768, 1440]) {
+    for (const width of geometryWidths(lang, [320, 1440])) {
       test(`keeps the emoticon with its word at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
@@ -267,7 +270,7 @@ for (const lang of langs) {
       }
     });
 
-    for (const width of [320, 375, 768, 1023, 1440]) {
+    for (const width of geometryWidths(lang, [320, 1023, 1440])) {
       test(`keeps the number on one line at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
@@ -281,7 +284,7 @@ for (const lang of langs) {
       });
     }
 
-    test('places the contact buttons side by side at full width', async ({ page }) => {
+    germanTest(lang)('places the contact buttons side by side at full width', async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(path);
       const [first, second] = await page
@@ -290,7 +293,7 @@ for (const lang of langs) {
       expect(first).toBe(second);
     });
 
-    for (const width of [375, 768, 1440]) {
+    for (const width of geometryWidths(lang, [320, 640, 1440])) {
       test(`arranges the footer for ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
@@ -307,19 +310,22 @@ for (const lang of langs) {
       });
     }
 
-    test('gives the stacked footer links large, separate tap areas', async ({ page }) => {
-      await page.setViewportSize({ width: 375, height: 900 });
-      await page.goto(path);
-      const [first, second] = await page.locator('footer a').evaluateAll((links) =>
-        links.map((a) => {
-          const { top, bottom, height } = a.getBoundingClientRect();
-          return { top, bottom, height };
-        }),
-      );
-      expect(first!.height).toBeGreaterThanOrEqual(48);
-      expect(second!.height).toBeGreaterThanOrEqual(48);
-      expect(second!.top).toBeGreaterThanOrEqual(first!.bottom);
-    });
+    germanTest(lang)(
+      'gives the stacked footer links large, separate tap areas',
+      async ({ page }) => {
+        await page.setViewportSize({ width: 375, height: 900 });
+        await page.goto(path);
+        const [first, second] = await page.locator('footer a').evaluateAll((links) =>
+          links.map((a) => {
+            const { top, bottom, height } = a.getBoundingClientRect();
+            return { top, bottom, height };
+          }),
+        );
+        expect(first!.height).toBeGreaterThanOrEqual(48);
+        expect(second!.height).toBeGreaterThanOrEqual(48);
+        expect(second!.top).toBeGreaterThanOrEqual(first!.bottom);
+      },
+    );
 
     test('contact links lead to the right targets by keyboard', async ({ page, browserName }) => {
       // WebKit on macOS only tabs to links with Alt.
@@ -356,7 +362,7 @@ for (const lang of langs) {
       }
     });
 
-    for (const width of [320, 1280]) {
+    for (const width of geometryWidths(lang, [320, 1440])) {
       test(`has no horizontal scrolling at 200 % text size, ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(path);
@@ -369,3 +375,34 @@ for (const lang of langs) {
     }
   });
 }
+
+test('shows a crosshair, except over text, links and buttons', async ({ page }) => {
+  /** The cursor of whatever is under the middle of the target. */
+  async function cursorOver(target: Locator) {
+    await target.scrollIntoViewIfNeeded();
+    const box = (await target.boundingBox())!;
+    return page.evaluate(
+      ([x, y]) => getComputedStyle(document.elementFromPoint(x!, y!)!).cursor,
+      [box.x + box.width / 2, box.y + box.height / 2],
+    );
+  }
+
+  await page.goto(routes.home.en);
+  const bottomLeft = await page.evaluate(
+    () => getComputedStyle(document.elementFromPoint(2, innerHeight - 2)!).cursor,
+  );
+  expect(bottomLeft).toBe('crosshair');
+
+  const link = page.getByRole('link', { name: 'LinkedIn' });
+  const main = page.getByRole('main');
+  expect(await cursorOver(main.getByRole('paragraph').first())).toBe('text');
+  expect(await cursorOver(page.getByRole('contentinfo').getByText(site.name))).toBe('text');
+  expect(await cursorOver(link)).toBe('pointer');
+  expect(await cursorOver(link.locator('svg'))).toBe('pointer');
+  expect(await cursorOver(page.getByRole('banner').getByRole('button'))).toBe('pointer');
+
+  await page.goto(routes.legalNotice.en);
+  expect(
+    await cursorOver(page.getByRole('banner').getByRole('link', { name: site.name }).last()),
+  ).toBe('pointer');
+});

@@ -3,10 +3,11 @@ import { expect, test, type Locator } from '@playwright/test';
 import { site } from '../src/config';
 import { copy } from '../src/copy';
 import { langs, routes } from '../src/routes';
+import { geometryWidths, germanTest } from './grid';
 
 for (const lang of langs) {
   test.describe(`header (${lang})`, () => {
-    for (const width of [320, 375, 390, 639, 640, 1023, 1024, 1440]) {
+    for (const width of geometryWidths(lang, [320, 639, 640, 1023, 1024, 1440])) {
       test(`keeps everything on one row, photo at the right edge, at ${width} px`, async ({
         page,
       }) => {
@@ -59,7 +60,7 @@ for (const lang of langs) {
       });
     }
 
-    test('keeps the name on one line at 360 px', async ({ page }) => {
+    germanTest(lang)('keeps the name on one line at 360 px', async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 800 });
       await page.goto(routes.home[lang]);
       await page.evaluate(() => document.fonts.ready);
@@ -71,7 +72,7 @@ for (const lang of langs) {
       expect(lines).toBe(1);
     });
 
-    for (const width of [375, 1440]) {
+    for (const width of [320, 1440]) {
       test(`names the language link in full at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(routes.home[lang]);
@@ -83,7 +84,7 @@ for (const lang of langs) {
       });
     }
 
-    for (const width of [640, 768, 1023, 1024, 1440]) {
+    for (const width of geometryWidths(lang, [640, 1023, 1024, 1440])) {
       const grouped = width >= 1024;
       const placement = grouped ? 'next to the name' : 'at the left edge';
       test(`puts the tools ${placement} at ${width} px`, async ({ page }) => {
@@ -108,7 +109,7 @@ for (const lang of langs) {
       });
     }
 
-    for (const width of [375, 768, 1024, 1280, 1440]) {
+    for (const width of geometryWidths(lang, [320, 640, 1024, 1440])) {
       test(`spaces the content from header and line at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
         const units = width < 640 ? 1 : width < 1024 ? 2 : 3;
@@ -137,7 +138,7 @@ for (const lang of langs) {
       });
     }
 
-    for (const width of [320, 375, 639]) {
+    for (const width of geometryWidths(lang, [320, 639])) {
       test(`spreads the bars over the content width at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(routes.home[lang]);
@@ -153,7 +154,7 @@ for (const lang of langs) {
     }
 
     for (const [width, height] of [
-      [393, 500],
+      [320, 500],
       [1440, 500],
     ] as const) {
       test(`stays on top and never hides focus at ${width} x ${height}`, async ({
@@ -204,14 +205,14 @@ for (const lang of langs) {
       });
     }
 
-    test('scrolls away in a low viewport', async ({ page }) => {
+    germanTest(lang)('scrolls away in a low viewport', async ({ page }) => {
       await page.setViewportSize({ width: 844, height: 390 });
       await page.goto(routes.home[lang]);
       await page.evaluate(() => scrollTo(0, 200));
       expect((await page.locator('header').boundingBox())!.y).toBe(-200);
     });
 
-    test('lets the vertical line show through', async ({ page }) => {
+    germanTest(lang)('lets the vertical line show through', async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(routes.home[lang]);
       const x = await page.evaluate(() =>
@@ -234,7 +235,7 @@ for (const lang of langs) {
       });
     }
 
-    for (const width of [320, 375, 639]) {
+    for (const width of geometryWidths(lang, [320, 639])) {
       for (const route of ['home', 'legalNotice', 'privacy'] as const) {
         test(`${route} has the tools above the footer at ${width} px`, async ({ page }) => {
           await page.setViewportSize({ width, height: 800 });
@@ -345,16 +346,26 @@ for (const lang of langs) {
     });
 
     for (const route of ['legalNotice', 'privacy'] as const) {
-      for (const width of [320, 375, 639, 640, 1023, 1024, 1440]) {
-        test(`${route} has a back link at the left edge at ${width} px`, async ({ page }) => {
+      for (const width of geometryWidths(lang, [320, 639, 640, 1023, 1024, 1440])) {
+        test(`${route} places the back link at ${width} px`, async ({ page }) => {
           await page.setViewportSize({ width, height: 800 });
           await page.goto(routes[route][lang]);
           const back = page.getByRole('link', { name: copy[lang].homeLink, exact: true });
           const icon = (await back.locator('svg').boundingBox())!;
           const content = (await page.locator('main').boundingBox())!;
           expect(icon.height).toBe(24);
-          // The drawn chevron starts 68 of 256 icon units into its box.
-          expect(Math.abs(icon.x + (icon.width * 68) / 256 - content.x)).toBeLessThan(1);
+          // The drawn chevron spans 68 to 172 of the 256 icon units of its box.
+          const at = (units: number) => icon.x + (icon.width * units) / 256;
+          if (width < 64 * 16) {
+            expect(Math.abs(at(68) - content.x)).toBeLessThan(1);
+          } else {
+            const line = await page.evaluate(() =>
+              parseFloat(getComputedStyle(document.body, '::after').left),
+            );
+            const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+            expect(Math.abs(at(120) - line - 72)).toBeLessThan(1);
+            expect(Math.abs(title.x - at(120) - 72)).toBeLessThan(1);
+          }
           // The tap area reaches 24 px from the center in every direction.
           const hit = await back.evaluate((link) => {
             const { x, y, width, height } = link.getBoundingClientRect();

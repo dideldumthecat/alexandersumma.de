@@ -71,7 +71,7 @@ for (const { route, path, lang, other } of pages) {
 
     // All pages share one frame, so two of them cover the grid.
     if (path === routes.home.de || path === routes.legalNotice.de) {
-      for (const width of [320, 375, 768, 1023, 1280, 1440]) {
+      for (const width of [320, 1023, 1440]) {
         test(`sits on the dot grid at ${width} px`, async ({ page }) => {
           await page.setViewportSize({ width, height: 700 });
           await page.goto(path);

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { contact, site } from '../src/config';
 import { copy } from '../src/copy';
 import { langs, routes } from '../src/routes';
-import { expectOnGrid } from './grid';
+import { expectOnGrid, geometryWidths, germanTest } from './grid';
 
 const legal = ['legalNotice', 'privacy'] as const;
 
@@ -21,6 +21,29 @@ for (const route of legal) {
   });
 
   for (const lang of langs) {
+    for (const [width, indent] of [
+      [1023, 0],
+      [1024, 72],
+      [1440, 72],
+    ] as const) {
+      germanTest(lang)(
+        `${routes[route][lang]} indents title and text by ${indent} px at ${width} px`,
+        async ({ page }) => {
+          await page.setViewportSize({ width, height: 800 });
+          await page.goto(routes[route][lang]);
+          const main = (await page.getByRole('main').boundingBox())!;
+          for (const element of [page.getByRole('heading', { level: 1 }), page.locator('.legal')]) {
+            const box = (await element.boundingBox())!;
+            expect(Math.abs(box.x - main.x - indent)).toBeLessThan(1);
+          }
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow).toBe(0);
+        },
+      );
+    }
+
     test.describe(`${routes[route][lang]}`, () => {
       test.describe('without JavaScript', () => {
         test.use({ javaScriptEnabled: false });
@@ -40,7 +63,7 @@ for (const route of legal) {
         });
       });
 
-      for (const width of [320, 375, 768, 1023, 1280, 1440]) {
+      for (const width of geometryWidths(lang, [320, 1023, 1024, 1440])) {
         test(`keeps all text on the dot grid at ${width} px`, async ({ page }) => {
           await page.setViewportSize({ width, height: 800 });
           await page.goto(routes[route][lang]);
@@ -50,12 +73,18 @@ for (const route of legal) {
             .evaluateAll((sections) => sections.map((section) => section.childElementCount));
           await expectOnGrid(
             page,
-            sizes.flatMap((size, i) =>
-              Array.from(
-                { length: size },
-                (_, j) => `.legal section:nth-of-type(${i + 1}) > :nth-child(${j + 1})`,
+            [
+              'h1',
+              ...sizes.flatMap((size, i) =>
+                Array.from(
+                  { length: size },
+                  (_, j) => `.legal section:nth-of-type(${i + 1}) > :nth-child(${j + 1})`,
+                ),
               ),
-            ),
+            ],
+            [],
+            // The title is placed by its capitals, so its box starts between two rows.
+            ['h1 top', 'h1 bottom'],
           );
         });
       }

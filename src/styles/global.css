@@ -64,6 +64,8 @@
   --gutter: var(--space-1);
   /* Distance of the vertical line from the left content edge. */
   --content-space: var(--space-1);
+  /* Indent of title and text on the legal pages, from the left content edge. */
+  --legal-indent: 0px;
   --content-max: calc(48 * var(--unit));
   /* The content width is a multiple of this. */
   --content-step: var(--unit);
@@ -121,6 +123,7 @@
     /* A unit more than the content spacing, so the vertical line stays on screen. */
     --gutter: var(--space-4);
     --content-space: calc(3 * var(--unit));
+    --legal-indent: calc(3 * var(--unit));
   }
 }
 
@@ -141,6 +144,24 @@
 
 html {
   background-color: var(--color-surface);
+  cursor: crosshair;
+}
+
+h1,
+h2,
+h3,
+p,
+li,
+address,
+header span.name,
+footer span {
+  cursor: text;
+}
+
+/* Their children inherit it. */
+a,
+button {
+  cursor: pointer;
 }
 
 /* The header is sticky from this height up; the half unit leaves room for focus outlines. */

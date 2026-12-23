@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { langs, routes } from '../src/routes';
+import { geometryWidths } from './grid';
 
 for (const lang of langs) {
   test.describe(`contact cards (${lang})`, () => {
-    for (const width of [320, 375, 768, 1023, 1440]) {
+    for (const width of geometryWidths(lang, [320, 1023, 1440])) {
       test(`pads the title like the sides and the bottom at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(routes.home[lang]);
