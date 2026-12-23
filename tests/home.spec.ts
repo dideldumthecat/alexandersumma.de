@@ -3,7 +3,7 @@ import { contact, site } from '../src/config';
 import { copy } from '../src/copy';
 import { langs, routes } from '../src/routes';
 import { expectOnGrid, geometryWidths, germanTest } from './grid';
-import { expectWholeUnits, lineCount, phoneHref, phoneLabel, tabKey, unit } from './helpers';
+import { expectWholeUnits, phoneHref, tabKey, unit } from './helpers';
 
 const targets = [
   contact.linkedin,
@@ -63,12 +63,10 @@ for (const lang of langs) {
       ).toBeVisible();
     });
 
-    const phone = phoneLabel(lang);
-
-    test('labels the phone button with the verb and the number', async ({ page }) => {
+    test('labels the phone button with the verb', async ({ page }) => {
       await page.goto(path);
-      const name = `${copy[lang].call}: ${phone}`;
-      await expect(page.getByRole('link', { name, exact: true })).toHaveText(phone);
+      const name = copy[lang].call;
+      await expect(page.getByRole('link', { name, exact: true })).toHaveText(name);
     });
 
     for (const width of geometryWidths(lang, [320, 639])) {
@@ -284,22 +282,14 @@ for (const lang of langs) {
       }
     });
 
-    for (const width of geometryWidths(lang, [320, 1023, 1440])) {
-      test(`keeps the number on one line at ${width} px`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 900 });
-        await page.goto(path);
-        await page.evaluate(() => document.fonts.ready);
-        expect(await lineCount(page.getByText(phone))).toBe(1);
-      });
-    }
-
     germanTest(lang)('places the contact buttons side by side at full width', async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(path);
       const [first, second] = await page
         .locator('.card.inverted a')
-        .evaluateAll((links) => links.map((a) => a.getBoundingClientRect().top));
-      expect(first).toBe(second);
+        .evaluateAll((links) => links.map((a) => a.getBoundingClientRect().toJSON()));
+      expect(second.top).toBe(first.top);
+      expect(second.height).toBe(first.height);
     });
 
     for (const width of geometryWidths(lang, [320, 640, 1440])) {

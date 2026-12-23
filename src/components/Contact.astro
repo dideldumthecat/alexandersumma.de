@@ -12,7 +12,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = copy[lang];
 const [noteStart, noteEnd] = t.footnote.split('*');
-const { href: dial, label: phoneLabel } = phone(lang);
+const { href: dial } = phone(lang);
 ---
 
 <section class="contact">
@@ -50,9 +50,9 @@ const { href: dial, label: phoneLabel } = phone(lang);
         </li>
         {dial && (
           <li>
-            <a href={dial} aria-label={`${t.call}: ${phoneLabel}`}>
+            <a href={dial}>
               <Icon name="phone" />
-              <span class="phone">{phoneLabel}</span>
+              {t.call}
             </a>
           </li>
         )}
@@ -182,13 +182,6 @@ const { href: dial, label: phoneLabel } = phone(lang);
     &:hover {
       --button-background: var(--card-background);
       --button-text: var(--card-text);
-    }
-  }
-
-  /* Only enlarged text gets narrower than this; there the number may wrap. */
-  @container (width >= 10rem) {
-    .phone {
-      white-space: nowrap;
     }
   }
 
