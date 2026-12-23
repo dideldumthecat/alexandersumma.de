@@ -3,6 +3,7 @@ import { Font } from 'astro:assets';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import ThemeScript from '../components/ThemeScript.astro';
+import Tools from '../components/Tools.astro';
 import { themeColors } from '../config';
 import { copy } from '../copy';
 import type { Lang, RouteId } from '../routes';
@@ -36,6 +37,38 @@ const { lang, route } = Astro.props;
     <main class="content">
       <slot />
     </main>
+    <div class="page-tools">
+      <Tools lang={lang} route={route} navLabel={copy[lang].mobileLanguageNav} />
+    </div>
     <Footer lang={lang} />
   </body>
 </html>
+
+<style>
+  /* A note from 4 units left of the content edge to the right edge of the viewport. */
+  .page-tools {
+    position: relative;
+    margin-block: var(--space-2) var(--space-1);
+    margin-left: max(0px, var(--content-left) + var(--content-width) - var(--space-4));
+    padding-right: calc(100cqi - var(--content-left) - var(--content-width));
+
+    /* Painted apart from the box, so the lines take up no room. The bottom one lies in the
+       pixel row below, on the dots like the top one. */
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0 0 -1px;
+      border: 1px solid var(--color-line);
+      border-right: 0;
+      border-radius: var(--radius-note) 0 0 var(--radius-note);
+      background-color: var(--color-surface);
+    }
+  }
+
+  @media (width >= 40rem) {
+    .page-tools {
+      display: none;
+    }
+  }
+</style>

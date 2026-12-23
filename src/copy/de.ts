@@ -13,8 +13,9 @@ export const de = {
   call: 'Anrufen',
   toggleTheme: 'Farbschema wechseln',
   otherLanguage: 'English',
-  otherLanguageShort: 'EN',
+  homeLink: 'Startseite',
   languageNav: 'Sprache',
+  mobileLanguageNav: 'Sprachwahl',
   legalNav: 'Rechtliches',
 };
 

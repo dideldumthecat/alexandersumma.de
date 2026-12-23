@@ -132,14 +132,23 @@ for (const lang of langs) {
       });
     }
 
-    test('keeps the last card one unit above the footer text', async ({ page }) => {
-      await page.setViewportSize({ width: 375, height: 700 });
-      await page.goto(path);
-      const card = (await page.locator('.card').last().boundingBox())!;
-      const text = (await page.locator('footer span').boundingBox())!;
-      // One grid unit.
-      expect(Math.abs(text.y - (card.y + card.height) - 24)).toBeLessThan(2);
-    });
+    for (const width of [320, 375, 639]) {
+      test(`spaces the note evenly between card and footer text at ${width} px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 700 });
+        await page.goto(path);
+        await page.evaluate(() => document.fonts.ready);
+        const card = (await page.locator('.card').last().boundingBox())!;
+        const note = (await page.locator('.page-tools').boundingBox())!;
+        const text = (await page.locator('footer span').boundingBox())!;
+        const above = note.y - (card.y + card.height);
+        const below = text.y - (note.y + note.height);
+        // Two grid units.
+        expect(Math.abs(above - 2 * 24)).toBeLessThan(2);
+        expect(Math.abs(above - below)).toBeLessThan(2);
+      });
+    }
 
     for (const [width, height] of [
       [1376, 1291],

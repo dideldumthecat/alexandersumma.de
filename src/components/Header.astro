@@ -4,6 +4,7 @@ import { copy } from '../copy';
 import { routes, type Lang, type RouteId } from '../routes';
 import Icon from './Icon.astro';
 import Portrait from './Portrait.astro';
+import Tools from './Tools.astro';
 
 interface Props {
   lang: Lang;
@@ -11,24 +12,17 @@ interface Props {
 }
 
 const { lang, route } = Astro.props;
-const other = lang === 'de' ? 'en' : 'de';
 ---
 
 <header>
   <div class="content">
-    <div class="tools">
-      <nav aria-label={copy[lang].languageNav}>
-        <a href={routes[route][other]} lang={other} hreflang={other}>
-          <span class="full">{copy[lang].otherLanguage}</span>
-          <span class="short" aria-hidden="true">
-            {copy[lang].otherLanguageShort}
-          </span>
-        </a>
-      </nav>
-      <button type="button" class="theme-toggle" aria-label={copy[lang].toggleTheme}>
-        <Icon name="moon" class="moon" />
-        <Icon name="sun" class="sun" />
-      </button>
+    {route !== 'home' && (
+      <a class="back" href={routes.home[lang]} aria-label={copy[lang].homeLink}>
+        <Icon name="caretLeft" />
+      </a>
+    )}
+    <div class="header-tools">
+      <Tools lang={lang} route={route} navLabel={copy[lang].languageNav} />
     </div>
     <div class="identity">
       {route === 'home' ? (
@@ -68,7 +62,7 @@ const other = lang === 'de' ? 'en' : 'de';
     }
   }
 
-  /* One row: 1 + 2 + 1 units, below 40rem 0.5 + 2 + 0.5. Wrapped, the tools add a row of 1 unit. */
+  /* One row: 1 + 2 + 1 units, below 40rem 0.5 + 2 + 0.5. */
   .content {
     display: flex;
     flex-wrap: wrap;
@@ -78,14 +72,31 @@ const other = lang === 'de' ? 'en' : 'de';
     padding-block: var(--space-1);
   }
 
-  .tools,
   .identity {
     display: flex;
     align-items: center;
   }
 
-  .tools {
-    column-gap: var(--header-tool-gap);
+  /* The drawn chevron starts 68 of 256 icon units into its box. */
+  .back {
+    position: relative;
+    width: var(--unit);
+    height: var(--unit);
+    margin-right: auto;
+    margin-left: calc(var(--unit) * -68 / 256);
+
+    /* A tap area of 2 units that takes up no extra room. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: calc(var(--unit) / -2);
+    }
+
+    & :global(svg) {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
   }
 
   .identity {
@@ -93,59 +104,6 @@ const other = lang === 'de' ? 'en' : 'de';
     /* Keeps the header 3 units high below 40rem, where the photo is smaller. */
     min-height: var(--space-2);
     column-gap: var(--header-photo-gap);
-  }
-
-  .theme-toggle {
-    display: none;
-    place-items: center;
-    width: var(--unit);
-    height: var(--unit);
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-
-    &:hover {
-      color: var(--color-text-strong);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--color-text-strong);
-      outline-offset: 2px;
-    }
-
-    /* Both icons share one cell; the theme makes one of them transparent. */
-    & :global(svg) {
-      grid-area: 1 / 1;
-    }
-
-    & :global(.moon) {
-      color: light-dark(currentcolor, transparent);
-    }
-
-    & :global(.sun) {
-      color: light-dark(transparent, currentcolor);
-    }
-  }
-
-  :global(html[data-js]) .theme-toggle {
-    display: grid;
-  }
-
-  /* Underlined, so it doesn't read as the label of the icon next to it. */
-  nav a {
-    display: block;
-    min-width: var(--unit);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-  }
-
-  @media (width >= 40rem) {
-    .short {
-      display: none;
-    }
   }
 
   .name {
@@ -157,9 +115,14 @@ const other = lang === 'de' ? 'en' : 'de';
     font-weight: 600;
   }
 
-  /* The tools sit at the left content edge, from 64rem next to the name. */
-  @media (width < 64rem) {
-    .tools {
+  /* From 40rem to 64rem the tools follow the chevron at the left edge; from 64rem they sit
+     next to the name. */
+  @media (40rem <= width < 64rem) {
+    .back {
+      margin-right: calc(var(--header-tool-gap) - var(--header-name-gap));
+    }
+
+    .header-tools {
       margin-right: auto;
     }
   }
@@ -169,14 +132,8 @@ const other = lang === 'de' ? 'en' : 'de';
       padding-block: calc(var(--unit) / 2);
     }
 
-    /* Visually hidden, still the accessible name. */
-    .full {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
+    .header-tools {
+      display: none;
     }
   }
 </style>

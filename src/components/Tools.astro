@@ -1,0 +1,106 @@
+---
+import { copy } from '../copy';
+import { routes, type Lang, type RouteId } from '../routes';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  route: RouteId;
+  navLabel: string;
+}
+
+const { lang, route, navLabel } = Astro.props;
+const other = lang === 'de' ? 'en' : 'de';
+---
+
+<div class="tools">
+  <nav aria-label={navLabel}>
+    <a href={routes[route][other]} lang={other} hreflang={other}>
+      {copy[lang].otherLanguage}
+    </a>
+  </nav>
+  <button type="button" class="theme-toggle" aria-label={copy[lang].toggleTheme}>
+    <Icon name="moon" class="moon" />
+    <Icon name="sun" class="sun" />
+  </button>
+</div>
+
+<style>
+  /* Stacked below 40rem, one row in the header from there up. */
+  .tools {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .theme-toggle {
+    display: none;
+    align-content: center;
+    justify-items: end;
+    width: var(--space-2);
+    height: var(--space-2);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-text-strong);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-text-strong);
+      outline-offset: 2px;
+    }
+
+    /* Both icons share one cell; the theme makes one of them transparent. */
+    & :global(svg) {
+      grid-area: 1 / 1;
+    }
+
+    & :global(.moon) {
+      color: light-dark(currentcolor, transparent);
+    }
+
+    & :global(.sun) {
+      color: light-dark(transparent, currentcolor);
+    }
+  }
+
+  :global(html[data-js]) .theme-toggle {
+    display: grid;
+  }
+
+  /* Underlined, so it doesn't read as the label of the icon next to it. */
+  nav a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: var(--space-2);
+    min-height: var(--space-2);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  @media (width >= 40rem) {
+    .tools {
+      flex-direction: row;
+      align-items: center;
+      column-gap: var(--header-tool-gap);
+    }
+
+    .theme-toggle {
+      justify-items: center;
+      width: var(--unit);
+      height: var(--unit);
+    }
+
+    nav a {
+      display: block;
+      min-width: var(--unit);
+      min-height: 0;
+    }
+  }
+</style>
