@@ -16,7 +16,7 @@ const legal: Record<'legalNotice' | 'privacy', LegalSection[]> = {
     {
       heading: '2. Kurz gesagt',
       blocks: [
-        'Diese Website setzt keine Cookies, bindet keine Dienste von Drittanbietern ein und hat kein Kontaktformular. Schriften und Bilder werden vom eigenen Webspace geladen.',
+        'Diese Website setzt keine Cookies, bindet keine Dienste von Drittanbietern ein und hat kein Kontaktformular. Schriften und Bilder werden vom eigenen Web\u00adspace geladen.',
       ],
     },
     {
@@ -74,7 +74,7 @@ export const de = {
   getInTouch: 'Kontakt aufnehmen:',
   writeEmail: 'E-Mail schreiben',
   call: 'Anrufen',
-  toggleTheme: 'Farbschema wechseln',
+  toggleTheme: 'Dark Mode',
   otherLanguage: 'English',
   homeLink: 'Startseite',
   languageNav: 'Sprache',

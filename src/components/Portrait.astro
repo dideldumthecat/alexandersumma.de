@@ -1,13 +1,14 @@
 ---
 import { Image } from 'astro:assets';
 import avatar from '../assets/portrait-avatar.jpg';
-import { site } from '../config';
 ---
 
 <Image
   class="portrait"
   src={avatar}
-  alt={site.name}
+  alt=""
+  width={48}
+  loading="eager"
   widths={[48, 96, 144]}
   sizes="(width < 40rem) 40px, 48px"
 />

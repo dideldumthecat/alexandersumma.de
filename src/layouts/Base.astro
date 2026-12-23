@@ -28,8 +28,8 @@ const { lang, route } = Astro.props;
     <ThemeScript />
     {route !== 'home' && <meta name="robots" content="noindex" />}
     <title>{copy[lang].pages[route].title}</title>
-    <Font cssVariable="--font-display" preload={[{ weight: 600 }]} />
-    <Font cssVariable="--font-body" preload />
+    <Font cssVariable="--font-display" preload={route === 'home' || [{ weight: 600 }]} />
+    <Font cssVariable="--font-body" preload={route === 'home' || [{ weight: 400 }]} />
     <Font cssVariable="--font-subline" preload={route === 'home'} />
   </head>
   <body>

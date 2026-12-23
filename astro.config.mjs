@@ -7,11 +7,12 @@ const targets = {
   firefox: 128 << 16,
 };
 
-const localFont = (name, cssVariable, file, weights) => ({
+const localFont = (name, cssVariable, file, weights, overrides) => ({
   provider: fontProviders.local(),
   name,
   cssVariable,
   fallbacks: name === 'Karma' ? ['Georgia', 'serif'] : ['Arial', 'sans-serif'],
+  ...overrides,
   options: {
     variants: weights.map((weight) => ({
       weight,
@@ -25,7 +26,12 @@ export default defineConfig({
   site: 'https://www.alexandersumma.de',
   output: 'static',
   fonts: [
-    localFont('Space Grotesk', '--font-display', 'space-grotesk', [500, 600]),
+    // Its fallback faces are in global.css: Astro's synthesize weight 600 from a regular font,
+    // which is too wide.
+    localFont('Space Grotesk', '--font-display', 'space-grotesk', [500, 600], {
+      optimizedFallbacks: false,
+      fallbacks: ['Space Grotesk Fallback', 'Arial', 'sans-serif'],
+    }),
     localFont('Karma', '--font-subline', 'karma', [500]),
     localFont('Roboto', '--font-body', 'roboto', [400, 500]),
   ],

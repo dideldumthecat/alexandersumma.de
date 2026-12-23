@@ -96,6 +96,50 @@ for (const lang of langs) {
         dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
       });
       await expectTheme(page, 'dark');
+
+      await page.evaluate(() => {
+        sessionStorage.setItem('theme', 'toString');
+        dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      });
+      await expect(page.locator('html')).not.toHaveAttribute('data-theme');
+      await expectTheme(page, 'light');
+    });
+
+    test('toggle reports whether dark mode is on', async ({ page }) => {
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await page.goto(path);
+      const toggle = page.getByRole('button', { name: copy[lang].toggleTheme });
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+
+      // Without a stored choice it follows the system.
+      await page.emulateMedia({ colorScheme: 'light' });
+      await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+      await page.reload();
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+
+      // As if the theme was changed back on another page.
+      await page.evaluate(() => {
+        sessionStorage.removeItem('theme');
+        dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      });
+      await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    test('choosing the system theme follows the system again', async ({ page }) => {
+      await page.emulateMedia({ colorScheme: 'light' });
+      await page.goto(path);
+      const toggle = page.getByRole('button', { name: copy[lang].toggleTheme });
+      await toggle.click();
+      await toggle.click();
+      expect(await page.evaluate(() => sessionStorage.getItem('theme'))).toBeNull();
+      await expectTheme(page, 'light');
+
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await expectTheme(page, 'dark');
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     });
 
     test('toggle works with blocked storage', async ({ page }) => {

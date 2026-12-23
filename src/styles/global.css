@@ -1,3 +1,24 @@
+/* Local fonts with the metrics of Space Grotesk, shown until it has loaded. */
+@font-face {
+  font-family: 'Space Grotesk Fallback';
+  font-weight: 500;
+  src: local('Arial');
+  size-adjust: 109.9%;
+  ascent-override: 89.5%;
+  descent-override: 26.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Space Grotesk Fallback';
+  font-weight: 600;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 99.5%;
+  ascent-override: 98.9%;
+  descent-override: 29.3%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: light dark;
 

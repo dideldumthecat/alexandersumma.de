@@ -74,7 +74,7 @@ export const en: Copy = {
   getInTouch: 'Get in touch:',
   writeEmail: 'Write an email',
   call: 'Call',
-  toggleTheme: 'Switch color theme',
+  toggleTheme: 'Dark Mode',
   otherLanguage: 'Deutsch',
   homeLink: 'Home',
   languageNav: 'Language',

@@ -4,36 +4,53 @@ import { themeColors } from '../config';
 
 <script is:inline data-theme-script define:vars={{ themeColors }}>
   const root = document.documentElement;
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
   root.dataset.js = '';
+
+  const system = () => (systemDark.matches ? 'dark' : 'light');
 
   // Storage can be blocked; the theme then lasts until the next page.
   const stored = () => {
     try {
       return sessionStorage.getItem('theme');
     } catch {
-      return null;
+      return root.dataset.theme;
     }
   };
 
-  const apply = (theme) => {
-    if (!(theme in themeColors)) return;
-    root.dataset.theme = theme;
-    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
-      meta.content = themeColors[theme];
+  const sync = () => {
+    const dark = (root.dataset.theme ?? system()) === 'dark';
+    for (const toggle of document.querySelectorAll('.theme-toggle')) {
+      toggle.setAttribute('aria-pressed', dark);
     }
+  };
+
+  // Anything but light and dark follows the system.
+  const apply = (value) => {
+    const theme = value === 'light' || value === 'dark' ? value : undefined;
+    if (theme) root.dataset.theme = theme;
+    else delete root.dataset.theme;
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+      meta.content = themeColors[theme ?? (meta.media.includes('dark') ? 'dark' : 'light')];
+    }
+    sync();
   };
 
   apply(stored());
+  addEventListener('DOMContentLoaded', sync);
+  systemDark.addEventListener('change', sync);
   // A page restored from the back/forward cache may be outdated.
   addEventListener('pageshow', () => apply(stored()));
 
   addEventListener('click', (event) => {
     if (!event.target.closest('.theme-toggle')) return;
-    const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    const next = (root.dataset.theme ?? system) === 'dark' ? 'light' : 'dark';
-    apply(next);
+    const next = (root.dataset.theme ?? system()) === 'dark' ? 'light' : 'dark';
+    // Choosing the system theme means following the system again.
+    const choice = next === system() ? null : next;
+    apply(choice);
     try {
-      sessionStorage.setItem('theme', next);
+      if (choice) sessionStorage.setItem('theme', choice);
+      else sessionStorage.removeItem('theme');
     } catch {
       // Blocked storage.
     }

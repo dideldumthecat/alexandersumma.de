@@ -26,7 +26,7 @@ for (const lang of langs) {
         const items = [
           ...tools,
           header.getByText(site.name, { exact: true }),
-          header.getByRole('img', { name: site.name }),
+          header.locator('img'),
         ];
         const boxes: { x: number; y: number; width: number; height: number }[] = [];
         for (const item of items) {
@@ -87,7 +87,7 @@ for (const lang of langs) {
         const link = await box(header.getByRole('link', { name: copy[lang].otherLanguage }));
         const toggle = await box(header.getByRole('button', { name: copy[lang].toggleTheme }));
         const name = await box(header.getByText(site.name, { exact: true }));
-        const photo = await box(header.getByRole('img', { name: site.name }));
+        const photo = await box(header.locator('img'));
         expect(Math.abs(photo.x + photo.width - (content.x + content.width))).toBeLessThan(1);
         if (grouped) {
           const toName = name.x - (toggle.x + toggle.width);
@@ -267,7 +267,7 @@ for (const lang of langs) {
           const header = page.locator('header');
           const items = [
             header.getByText(site.name, { exact: true }),
-            header.getByRole('img', { name: site.name }),
+            header.locator('img'),
             ...(route === 'home'
               ? []
               : [header.getByRole('link', { name: copy[lang].homeLink, exact: true })]),
