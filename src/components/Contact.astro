@@ -1,6 +1,7 @@
 ---
 import { contact } from '../config';
 import { copy } from '../copy';
+import { phone } from '../phone';
 import type { Lang } from '../routes';
 import Icon from './Icon.astro';
 
@@ -11,11 +12,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = copy[lang];
 const [noteStart, noteEnd] = t.footnote.split('*');
-const dial = contact.phone.replace(/\s/g, '');
-// German visitors get the national format.
-const national = lang === 'de' ? contact.phone.replace('+49 ', '0') : contact.phone;
-// Non-breaking spaces keep the number together.
-const phoneLabel = national.replaceAll(' ', '\u00a0');
+const { href: dial, label: phoneLabel } = phone(lang);
 ---
 
 <section class="contact">
@@ -53,7 +50,7 @@ const phoneLabel = national.replaceAll(' ', '\u00a0');
         </li>
         {dial && (
           <li>
-            <a href={`tel:${dial}`} aria-label={`${t.call}: ${phoneLabel}`}>
+            <a href={dial} aria-label={`${t.call}: ${phoneLabel}`}>
               <Icon name="phone" />
               <span class="phone">{phoneLabel}</span>
             </a>
