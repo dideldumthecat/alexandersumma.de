@@ -12,6 +12,9 @@ updates:
     ignore:
       # Updated by hand, together with the image tag in workflows/verify.yml, see the README.
       - dependency-name: '@playwright/test'
+      # typescript-eslint does not support the next major yet.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
       # Stays on the major version of Node.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
