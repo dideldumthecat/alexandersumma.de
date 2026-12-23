@@ -1,12 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { themeColors } from '../src/config';
 import { copy } from '../src/copy';
-import { langs, routes, type RouteId } from '../src/routes';
-
-const allPages = (Object.keys(routes) as RouteId[]).flatMap((route) =>
-  langs.map((lang) => ({ lang, path: routes[route][lang] })),
-);
+import { langs, routes } from '../src/routes';
+import { allPages } from './helpers';
 
 /** The theme as painted, plus the matching browser UI color. */
 async function expectTheme(page: Page, theme: 'light' | 'dark') {
@@ -30,7 +27,11 @@ for (const { path } of allPages) {
       test('has no axe violations', async ({ page }) => {
         await page.goto(path);
         await expectTheme(page, colorScheme);
-        expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+        // Below 40rem other controls are shown.
+        for (const width of [1280, 375]) {
+          await page.setViewportSize({ width, height: 800 });
+          expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+        }
       });
     });
   }
@@ -86,6 +87,17 @@ for (const lang of langs) {
       });
     }
 
+    test('takes over the stored theme when a page is shown again', async ({ page }) => {
+      await page.emulateMedia({ colorScheme: 'light' });
+      await page.goto(path);
+      // As if the theme was changed on another page while this one sat in the back cache.
+      await page.evaluate(() => {
+        sessionStorage.setItem('theme', 'dark');
+        dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      });
+      await expectTheme(page, 'dark');
+    });
+
     test('toggle works with blocked storage', async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
@@ -110,11 +122,69 @@ for (const lang of langs) {
         test(`follows the ${colorScheme} system theme`, async ({ page }) => {
           await page.emulateMedia({ colorScheme });
           await page.goto(path);
-          const rgb = colorScheme === 'light' ? 'rgb(244, 244, 244)' : 'rgb(24, 25, 28)';
-          await expect(page.locator('html')).toHaveCSS('background-color', rgb);
+          await expectTheme(page, colorScheme);
           await expect(page.getByRole('button', { name: copy[lang].toggleTheme })).toHaveCount(0);
         });
       }
     });
   });
 }
+
+/** Fails unless hiding the element changes what is painted in and around its box. */
+async function expectPainted(page: Page, element: Locator) {
+  const { x, y, width, height } = (await element.boundingBox())!;
+  const clip = { x, y, width, height };
+  const shown = await page.screenshot({ clip, fullPage: true });
+  await element.evaluate((node: HTMLElement) => (node.style.visibility = 'hidden'));
+  const hidden = await page.screenshot({ clip, fullPage: true });
+  await element.evaluate((node: HTMLElement) => (node.style.visibility = ''));
+  expect(shown.equals(hidden), await element.evaluate((node) => node.outerHTML)).toBe(false);
+}
+
+test.describe('forced colors', () => {
+  test.skip(({ browserName }) => browserName === 'webkit', 'WebKit has no forced colors mode');
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    for (const route of ['home', 'privacy'] as const) {
+      test(`${route} keeps content, controls and focus visible, ${colorScheme}`, async ({
+        page,
+      }) => {
+        // Tall enough for the whole page, so that nothing scrolls under the header.
+        await page.setViewportSize({ width: 1280, height: 3000 });
+        await page.emulateMedia({ colorScheme, forcedColors: 'active', reducedMotion: 'reduce' });
+        await page.goto(routes[route].de);
+        await page.evaluate(() => document.fonts.ready);
+        expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+
+        const content = 'header img, header .name, main :is(h1, h2, h3, p, address), footer span';
+        for (const element of await page.locator(content).all()) {
+          await expectPainted(page, element);
+        }
+
+        const toggle = page.locator('header .theme-toggle');
+        const icons = await toggle
+          .locator('svg')
+          .evaluateAll((svgs) =>
+            svgs.map((svg) => getComputedStyle(svg.querySelector('path')!).fill),
+          );
+        // Exactly one of the two icons is transparent.
+        expect(icons.filter((fill) => /^rgba.*, 0\)$/.test(fill))).toHaveLength(1);
+
+        await page.keyboard.press('Shift');
+        // Not filtered by visibility: hiding a control must not change what the locator means.
+        for (const control of await page.locator('a, button').all()) {
+          if (!(await control.isVisible())) continue;
+          await expectPainted(page, control);
+          const { x, y, width, height } = (await control.boundingBox())!;
+          const around = { x: x - 6, y: y - 6, width: width + 12, height: height + 12 };
+          const clip = { ...around, x: Math.max(around.x, 0) };
+          const blurred = await page.screenshot({ clip, fullPage: true });
+          await control.focus();
+          const focused = await page.screenshot({ clip, fullPage: true });
+          await control.blur();
+          expect(focused.equals(blurred), await control.evaluate((n) => n.outerHTML)).toBe(false);
+        }
+      });
+    }
+  }
+});

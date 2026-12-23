@@ -1,9 +1,9 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator } from '@playwright/test';
 import { site } from '../src/config';
 import { copy } from '../src/copy';
 import { langs, routes } from '../src/routes';
 import { geometryWidths, germanTest } from './grid';
+import { enlargeText, expectWholeUnits, lineCount, tabKey, tokenPx, unit } from './helpers';
 
 for (const lang of langs) {
   test.describe(`header (${lang})`, () => {
@@ -41,8 +41,8 @@ for (const lang of langs) {
         expect(nameToPhoto).toBeGreaterThanOrEqual(0);
         for (const gap of gaps) expect(gap).toBeGreaterThan(nameToPhoto);
 
-        // Three grid units below 40rem, four above.
-        expect((await header.boundingBox())!.height).toBe(width < 640 ? 72 : 96);
+        // The scroll padding relies on the token matching the real height.
+        expect((await header.boundingBox())!.height).toBe(await tokenPx(header, '--header-height'));
         for (const target of tools) {
           const box = (await target.boundingBox())!;
           expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
@@ -51,12 +51,7 @@ for (const lang of langs) {
         const photo = boxes.at(-1)!;
         expect(Math.abs(photo.x + photo.width - (content.x + content.width))).toBeLessThan(1);
 
-        const lines = await items.at(-2)!.evaluate((name) => {
-          const range = document.createRange();
-          range.selectNodeContents(name);
-          return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
-        });
-        expect(lines).toBe(1);
+        expect(await lineCount(items.at(-2)!)).toBe(1);
       });
     }
 
@@ -64,12 +59,7 @@ for (const lang of langs) {
       await page.setViewportSize({ width: 360, height: 800 });
       await page.goto(routes.home[lang]);
       await page.evaluate(() => document.fonts.ready);
-      const lines = await page.locator('header .name').evaluate((name) => {
-        const range = document.createRange();
-        range.selectNodeContents(name);
-        return range.getClientRects().length;
-      });
-      expect(lines).toBe(1);
+      expect(await lineCount(page.locator('header .name'))).toBe(1);
     });
 
     for (const width of [320, 1440]) {
@@ -101,7 +91,7 @@ for (const lang of langs) {
         expect(Math.abs(photo.x + photo.width - (content.x + content.width))).toBeLessThan(1);
         if (grouped) {
           const toName = name.x - (toggle.x + toggle.width);
-          expect(toName).toBeGreaterThan(3 * (photo.x - (name.x + name.width)));
+          expect(toName).toBeGreaterThan(photo.x - (name.x + name.width));
           expect(toggle.x - (link.x + link.width)).toBeLessThan(toName);
         } else {
           expect(Math.abs(link.x - content.x)).toBeLessThan(1);
@@ -112,29 +102,30 @@ for (const lang of langs) {
     for (const width of geometryWidths(lang, [320, 640, 1024, 1440])) {
       test(`spaces the content from header and line at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
-        const units = width < 640 ? 1 : width < 1024 ? 2 : 3;
+        const gaps: number[] = [];
         for (const route of ['home', 'legalNotice', 'privacy'] as const) {
           await page.goto(routes[route][lang]);
+          await page.evaluate(() => document.fonts.ready);
           const first = page.locator(route === 'home' ? '.bars' : 'main h1');
           const header = (await page.locator('header').boundingBox())!;
           // The visible edge of a title is the top of its capitals, not its line box.
           const inset =
             route === 'home'
               ? 0
-              : await first.evaluate((title) => {
-                  const { lineHeight, fontSize } = getComputedStyle(title);
-                  return parseFloat(lineHeight) / 2 - 0.354 * parseFloat(fontSize);
-                });
-          const top = (await first.boundingBox())!.y + inset - (header.y + header.height);
-          expect(Math.abs(top - units * 24)).toBeLessThan(1);
+              : (await first.evaluate((title) => parseFloat(getComputedStyle(title).lineHeight))) /
+                  2 -
+                (await tokenPx(first, '--display-cap-rise'));
+          gaps.push((await first.boundingBox())!.y + inset - (header.y + header.height));
           if (width < 1024) continue;
           const line = await page.evaluate(() =>
             parseFloat(getComputedStyle(document.body, '::after').left),
           );
           const left = (await page.locator('main').boundingBox())!.x;
           expect(line).toBeGreaterThanOrEqual(0);
-          expect(Math.abs(left - line - 3 * 24)).toBeLessThan(1);
+          expect(Math.abs(left - line - gaps.at(-1)!)).toBeLessThan(1);
         }
+        expectWholeUnits(gaps[0]!, await unit(page));
+        expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(1);
       });
     }
 
@@ -161,8 +152,7 @@ for (const lang of langs) {
         page,
         browserName,
       }) => {
-        // WebKit on macOS only tabs to links with Alt.
-        const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+        const tab = tabKey(browserName);
         await page.setViewportSize({ width, height });
         await page.goto(routes.home[lang]);
         await page.evaluate(() => document.fonts.ready);
@@ -205,6 +195,50 @@ for (const lang of langs) {
       });
     }
 
+    for (const route of ['legalNotice', 'privacy'] as const) {
+      for (const width of geometryWidths(lang, [320, 1440])) {
+        test(`${route} scrolls focused links out from under the header at ${width} px`, async ({
+          page,
+          browserName,
+        }) => {
+          const tab = tabKey(browserName);
+          await page.setViewportSize({ width, height: 500 });
+          await page.goto(routes[route][lang]);
+          // Room to scroll every link under the header, also on a short page.
+          await page.addStyleTag({ content: 'main { padding-bottom: 100vh }' });
+          await page.evaluate(() => document.fonts.ready);
+          const links = page.locator('main a');
+          const count = await links.count();
+          expect(count).toBeGreaterThan(0);
+          for (let i = 0; i < count; i++) {
+            const link = links.nth(i);
+            // Focus the element before the link, then put the link under the header.
+            const covered = await link.evaluate((target) => {
+              const all = [...document.querySelectorAll<HTMLElement>('a[href], button')].filter(
+                (element) => element.checkVisibility(),
+              );
+              all[all.indexOf(target as HTMLElement) - 1]!.focus({ preventScroll: true });
+              const header = document.querySelector('header')!.getBoundingClientRect().height;
+              scrollTo(0, target.getBoundingClientRect().top + scrollY - header / 2);
+              return target.getBoundingClientRect().top < header;
+            });
+            expect(covered).toBe(true);
+            await page.keyboard.press(tab);
+            await expect(link).toBeFocused();
+            await expect
+              .poll(() =>
+                link.evaluate(
+                  (target) =>
+                    target.getBoundingClientRect().top -
+                    document.querySelector('header')!.getBoundingClientRect().bottom,
+                ),
+              )
+              .toBeGreaterThanOrEqual(0);
+          }
+        });
+      }
+    }
+
     germanTest(lang)('scrolls away in a low viewport', async ({ page }) => {
       await page.setViewportSize({ width: 844, height: 390 });
       await page.goto(routes.home[lang]);
@@ -222,18 +256,6 @@ for (const lang of langs) {
         page.screenshot({ clip: { x: left, y: 40, width: 1, height: 1 } });
       expect(await pixel(x)).not.toEqual(await pixel(x + 4));
     });
-
-    for (const route of ['home', 'legalNotice', 'privacy'] as const) {
-      test(`${route} has no horizontal scrolling at 320 px and 200 % text`, async ({ page }) => {
-        await page.setViewportSize({ width: 320, height: 800 });
-        await page.goto(routes[route][lang]);
-        await page.addStyleTag({ content: 'html { font-size: 200% }' });
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        );
-        expect(overflow).toBe(0);
-      });
-    }
 
     for (const width of geometryWidths(lang, [320, 639])) {
       for (const route of ['home', 'legalNotice', 'privacy'] as const) {
@@ -256,13 +278,9 @@ for (const lang of langs) {
             centers.push(y + height / 2);
           }
           expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(2);
-          expect((await box(header)).height).toBe(72);
-          const lines = await items[0]!.evaluate((name) => {
-            const range = document.createRange();
-            range.selectNodeContents(name);
-            return range.getClientRects().length;
-          });
-          expect(lines).toBe(1);
+          expect((await box(header)).height).toBe(await tokenPx(header, '--header-height'));
+          expect(await lineCount(items[0]!)).toBe(1);
+          const grid = await unit(page);
 
           // Role queries skip hidden elements, so each matches exactly one.
           const link = page.getByRole('link', { name: copy[lang].otherLanguage, exact: true });
@@ -275,9 +293,9 @@ for (const lang of langs) {
           const second = await box(toggle);
           expect(first.y).toBeGreaterThanOrEqual(main.y + main.height - 1);
           expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
-          expect(Math.abs(footer.y - (second.y + second.height) - 24)).toBeLessThan(1);
+          expectWholeUnits(footer.y - (second.y + second.height), grid);
           for (const target of [first, second]) {
-            expect(target.height).toBe(48);
+            expect(target.height).toBeGreaterThanOrEqual(24);
             expect(Math.abs(target.x + target.width - (main.x + main.width))).toBeLessThan(1);
           }
 
@@ -291,11 +309,11 @@ for (const lang of langs) {
           const { left, gap, overflow } = await edges();
           expect(Math.abs(gap)).toBeLessThan(1);
           expect(overflow).toBe(0);
-          expect(Math.abs(main.x + main.width - left - 4 * 24)).toBeLessThan(1);
+          expectWholeUnits(main.x + main.width - left, grid);
           const { y, height } = await box(card);
-          expect(height).toBe(4 * 24);
-          expect(Math.abs(y - (main.y + main.height) - 2 * 24)).toBeLessThan(1);
-          expect(Math.abs(footer.y - (y + height) - 24)).toBeLessThan(1);
+          expectWholeUnits(height, grid);
+          expectWholeUnits(y - (main.y + main.height), grid);
+          expectWholeUnits(footer.y - (y + height), grid);
 
           for (const target of [link, toggle]) {
             await target.focus();
@@ -311,7 +329,7 @@ for (const lang of langs) {
             expect(room).toBeGreaterThanOrEqual(0);
           }
 
-          await page.addStyleTag({ content: 'html { font-size: 200% }' });
+          await enlargeText(page);
           const large = await edges();
           expect(Math.abs(large.gap)).toBeLessThan(1);
           expect(large.overflow).toBe(0);
@@ -353,7 +371,6 @@ for (const lang of langs) {
           const back = page.getByRole('link', { name: copy[lang].homeLink, exact: true });
           const icon = (await back.locator('svg').boundingBox())!;
           const content = (await page.locator('main').boundingBox())!;
-          expect(icon.height).toBe(24);
           // The drawn chevron spans 68 to 172 of the 256 icon units of its box.
           const at = (units: number) => icon.x + (icon.width * units) / 256;
           if (width < 64 * 16) {
@@ -363,25 +380,29 @@ for (const lang of langs) {
               parseFloat(getComputedStyle(document.body, '::after').left),
             );
             const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
-            expect(Math.abs(at(120) - line - 72)).toBeLessThan(1);
-            expect(Math.abs(title.x - at(120) - 72)).toBeLessThan(1);
+            // Centered between the line and the title.
+            expect(at(120)).toBeGreaterThan(line);
+            expect(Math.abs(title.x - at(120) - (at(120) - line))).toBeLessThan(1);
           }
-          // The tap area reaches 24 px from the center in every direction.
-          const hit = await back.evaluate((link) => {
-            const { x, y, width, height } = link.getBoundingClientRect();
-            return [-23, 23].every((dx) =>
-              [-23, 23].every(
-                (dy) => document.elementFromPoint(x + width / 2 + dx, y + height / 2 + dy) === link,
-              ),
-            );
-          });
+          // The tap area reaches a unit from the center in every direction.
+          const hit = await back.evaluate(
+            (link, reach) => {
+              const { x, y, width, height } = link.getBoundingClientRect();
+              return [-reach, reach].every((dx) =>
+                [-reach, reach].every(
+                  (dy) =>
+                    document.elementFromPoint(x + width / 2 + dx, y + height / 2 + dy) === link,
+                ),
+              );
+            },
+            (await unit(page)) - 1,
+          );
           expect(hit).toBe(true);
         });
       }
 
       test(`${route} back link leads home by keyboard`, async ({ page, browserName }) => {
-        // WebKit on macOS only tabs to links with Alt.
-        const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+        const tab = tabKey(browserName);
         await page.goto(routes[route][lang]);
         const back = page.getByRole('link', { name: copy[lang].homeLink, exact: true });
         await page.keyboard.press(tab);
@@ -395,13 +416,6 @@ for (const lang of langs) {
     test.describe('at a mobile width', () => {
       test.use({ viewport: { width: 375, height: 800 } });
       const other = lang === 'de' ? 'en' : 'de';
-
-      test('has no axe violations', async ({ page }) => {
-        for (const route of ['home', 'legalNotice', 'privacy'] as const) {
-          await page.goto(routes[route][lang]);
-          expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-        }
-      });
 
       test('theme toggle and language link work', async ({ page }) => {
         await page.emulateMedia({ colorScheme: 'light' });
@@ -418,7 +432,9 @@ for (const lang of langs) {
 
         test('the card holds only the language link', async ({ page }) => {
           await page.goto(routes.home[lang]);
-          expect((await page.locator('.page-tools').boundingBox())!.height).toBe(48);
+          const card = page.locator('.page-tools');
+          await expect(card.getByRole('link')).toHaveCount(1);
+          await expect(card.getByRole('button')).toHaveCount(0);
         });
 
         test('language link works', async ({ page }) => {

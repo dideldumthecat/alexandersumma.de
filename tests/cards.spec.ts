@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { langs, routes } from '../src/routes';
 import { geometryWidths } from './grid';
+import { enlargeText } from './helpers';
 
 for (const lang of langs) {
   test.describe(`contact cards (${lang})`, () => {
@@ -41,7 +42,7 @@ for (const lang of langs) {
     test('keeps title and buttons apart at 320 px and 200 % text', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 800 });
       await page.goto(routes.home[lang]);
-      await page.addStyleTag({ content: 'html { font-size: 200% }' });
+      await enlargeText(page);
       await page.evaluate(() => document.fonts.ready);
       for (const card of await page.locator('.card').all()) {
         const box = (await card.boundingBox())!;

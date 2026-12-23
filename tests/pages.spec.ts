@@ -1,22 +1,10 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { copy } from '../src/copy';
-import { langs, routes, type RouteId } from '../src/routes';
+import { routes } from '../src/routes';
 import { expectOnGrid } from './grid';
+import { allPages, enlargeText, horizontalOverflow, tabKey } from './helpers';
 
-const pages = (Object.keys(routes) as RouteId[]).flatMap((route) =>
-  langs.map((lang) => {
-    const otherLang = lang === 'de' ? 'en' : 'de';
-    return {
-      route,
-      lang,
-      path: routes[route][lang],
-      other: { lang: otherLang, path: routes[route][otherLang] },
-    };
-  }),
-);
-
-for (const { route, path, lang, other } of pages) {
+for (const { route, path, lang, other } of allPages) {
   test.describe(`${path} (${lang})`, () => {
     test('loads with the right language, one h1 and no console errors', async ({ page }) => {
       const errors: string[] = [];
@@ -38,12 +26,6 @@ for (const { route, path, lang, other } of pages) {
       );
     });
 
-    test('has no axe violations', async ({ page }) => {
-      await page.goto(path);
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations).toEqual([]);
-    });
-
     test('makes no request outside the local origin and runs only the theme script', async ({
       page,
       baseURL,
@@ -60,13 +42,15 @@ for (const { route, path, lang, other } of pages) {
       await expect(page.locator('script[data-theme-script]:not([src])')).toHaveCount(1);
     });
 
-    test('has no horizontal scrolling at 320 px', async ({ page }) => {
-      await page.setViewportSize({ width: 320, height: 640 });
-      await page.goto(path);
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(overflow).toBe(0);
+    test('has no horizontal scrolling, also with 200 % text', async ({ page }) => {
+      // The legal pages are also checked at desktop widths in legal.spec.
+      for (const width of route === 'home' ? [320, 1440] : [320]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(path);
+        expect(await horizontalOverflow(page)).toBe(0);
+        await enlargeText(page);
+        expect(await horizontalOverflow(page)).toBe(0);
+      }
     });
 
     // All pages share one frame, so two of them cover the grid.
@@ -100,8 +84,7 @@ for (const { route, path, lang, other } of pages) {
       page,
       browserName,
     }) => {
-      // WebKit on macOS only tabs to links with Alt.
-      const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+      const tab = tabKey(browserName);
       await page.goto(path);
       const hrefs = await page
         .locator('header a, footer a')
@@ -140,13 +123,20 @@ for (const { route, path, lang, other } of pages) {
   });
 }
 
-test('all three font families load from the local origin', async ({ page }) => {
+test('every font token loads its family from the local origin', async ({ page }) => {
   await page.goto(routes.home.de);
-  const loaded = await page.evaluate(async () => {
+  const { wanted, loaded } = await page.evaluate(async () => {
     await document.fonts.ready;
-    return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family);
+    const style = getComputedStyle(document.documentElement);
+    const name = (family: string) => family.split(',')[0]!.replaceAll('"', '').trim();
+    return {
+      wanted: ['--font-display', '--font-body', '--font-subline'].map((token) =>
+        name(style.getPropertyValue(token)),
+      ),
+      loaded: [...document.fonts]
+        .filter((font) => font.status === 'loaded')
+        .map((font) => name(font.family)),
+    };
   });
-  for (const family of ['Space Grotesk', 'Karma', 'Roboto']) {
-    expect(loaded.some((name) => name.includes(family))).toBe(true);
-  }
+  for (const family of wanted) expect(loaded).toContain(family);
 });

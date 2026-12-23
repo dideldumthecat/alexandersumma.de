@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import type { langs } from '../src/routes';
-
-type Lang = (typeof langs)[number];
+import type { Lang } from '../src/routes';
+import { unit as gridUnit } from './helpers';
 
 // Pure geometry runs in German, the longer copy, and at 320 px in both languages.
 export const geometryWidths = (lang: Lang, widths: number[]) =>
@@ -22,9 +21,9 @@ export async function expectOnGrid(
   strokes: string[] = [],
   skip: string[] = [],
 ) {
+  const unit = await gridUnit(page);
   const offGrid = await page.evaluate(
-    ({ selectors, strokes, skip }) => {
-      const unit = 1.5 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    ({ selectors, strokes, skip, unit }) => {
       const body = document.body.getBoundingClientRect();
       const position = getComputedStyle(document.body, '::before').backgroundPosition;
       const match = /^(-?[\d.]+)px (-?[\d.]+)px$/.exec(position);
@@ -50,7 +49,7 @@ export async function expectOnGrid(
           .map(([edge, value]) => `${selector} ${edge}: ${value / unit} units`);
       });
     },
-    { selectors, strokes, skip },
+    { selectors, strokes, skip, unit },
   );
 
   expect(offGrid).toEqual([]);

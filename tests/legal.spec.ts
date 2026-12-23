@@ -3,6 +3,7 @@ import { contact, site } from '../src/config';
 import { copy } from '../src/copy';
 import { langs, routes } from '../src/routes';
 import { expectOnGrid, geometryWidths, germanTest } from './grid';
+import { expectWholeUnits, horizontalOverflow, phoneHref, phoneLabel, unit } from './helpers';
 
 const legal = ['legalNotice', 'privacy'] as const;
 
@@ -21,25 +22,20 @@ for (const route of legal) {
   });
 
   for (const lang of langs) {
-    for (const [width, indent] of [
-      [1023, 0],
-      [1024, 72],
-      [1440, 72],
-    ] as const) {
+    for (const width of [1023, 1024, 1440]) {
+      const indented = width >= 1024;
       germanTest(lang)(
-        `${routes[route][lang]} indents title and text by ${indent} px at ${width} px`,
+        `${routes[route][lang]} ${indented ? 'indents' : 'does not indent'} at ${width} px`,
         async ({ page }) => {
           await page.setViewportSize({ width, height: 800 });
           await page.goto(routes[route][lang]);
           const main = (await page.getByRole('main').boundingBox())!;
-          for (const element of [page.getByRole('heading', { level: 1 }), page.locator('.legal')]) {
-            const box = (await element.boundingBox())!;
-            expect(Math.abs(box.x - main.x - indent)).toBeLessThan(1);
-          }
-          const overflow = await page.evaluate(
-            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          );
-          expect(overflow).toBe(0);
+          const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+          const text = (await page.locator('.legal').boundingBox())!;
+          expect(Math.abs(title.x - text.x)).toBeLessThan(1);
+          if (indented) expectWholeUnits(text.x - main.x, await unit(page));
+          else expect(Math.abs(text.x - main.x)).toBeLessThan(1);
+          expect(await horizontalOverflow(page)).toBe(0);
         },
       );
     }
@@ -56,9 +52,10 @@ for (const route of legal) {
           }
           const email = main.getByRole('link', { name: contact.email, exact: true });
           await expect(email).toHaveAttribute('href', `mailto:${contact.email}`);
-          const number = lang === 'de' ? '06109 9667904' : '+49 6109 9667904';
-          const phone = main.getByRole('link', { name: number, exact: true });
-          await expect(phone).toHaveAttribute('href', `tel:${contact.phone.replace(/\s/g, '')}`);
+          if (contact.phone) {
+            const phone = main.getByRole('link', { name: phoneLabel(lang), exact: true });
+            await expect(phone).toHaveAttribute('href', phoneHref);
+          }
           await expect(main).not.toContainText(/[{}]|\*\*/);
         });
       });
