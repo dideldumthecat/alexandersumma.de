@@ -9,7 +9,7 @@ import { themeColors } from '../config';
   // Storage can be blocked; the theme then lasts until the next page.
   const stored = () => {
     try {
-      return localStorage.getItem('theme');
+      return sessionStorage.getItem('theme');
     } catch {
       return null;
     }
@@ -33,7 +33,7 @@ import { themeColors } from '../config';
     const next = (root.dataset.theme ?? system) === 'dark' ? 'light' : 'dark';
     apply(next);
     try {
-      localStorage.setItem('theme', next);
+      sessionStorage.setItem('theme', next);
     } catch {
       // Blocked storage.
     }

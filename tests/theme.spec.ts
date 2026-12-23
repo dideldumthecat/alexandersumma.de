@@ -59,13 +59,38 @@ for (const lang of langs) {
 
       await page.getByRole('button', { name: copy[other].toggleTheme }).press('Space');
       await expectTheme(page, 'light');
+
+      await page.locator(`a[href="${routes.privacy[other]}"]`).click();
+      await expect(page).toHaveURL(routes.privacy[other]);
+      await expectTheme(page, 'light');
+
+      expect(await page.evaluate(() => localStorage.length)).toBe(0);
+      expect(await page.context().cookies()).toEqual([]);
     });
+
+    for (const colorScheme of ['light', 'dark'] as const) {
+      test(`new pages follow the ${colorScheme} system theme`, async ({ browser, page }) => {
+        const chosen = colorScheme === 'light' ? 'dark' : 'light';
+        await page.emulateMedia({ colorScheme });
+        await page.goto(path);
+        await page.getByRole('button', { name: copy[lang].toggleTheme }).click();
+        await expectTheme(page, chosen);
+
+        const context = await browser.newContext({ colorScheme });
+        for (const fresh of [await page.context().newPage(), await context.newPage()]) {
+          await fresh.emulateMedia({ colorScheme });
+          await fresh.goto(path);
+          await expectTheme(fresh, colorScheme);
+        }
+        await context.close();
+      });
+    }
 
     test('toggle works with blocked storage', async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.addInitScript(() => {
-        Object.defineProperty(window, 'localStorage', {
+        Object.defineProperty(window, 'sessionStorage', {
           get: () => {
             throw new DOMException('blocked', 'SecurityError');
           },
