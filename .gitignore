@@ -1,9 +1,9 @@
 CLAUDE.local.md
 /docs/design/
 .DS_Store
-node_modules
 node_modules/
 dist/
 .astro/
 playwright-report/
 test-results/
+Claude outputs/
