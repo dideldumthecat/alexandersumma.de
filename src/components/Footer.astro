@@ -53,36 +53,32 @@ const legal = ['legalNotice', 'privacy'] as const;
     }
   }
 
-  @media (min-width: 40rem) {
+  @media (width >= 40rem) {
     .content,
     nav {
       flex-flow: row wrap;
       justify-content: center;
     }
-  }
 
-  @media (min-width: 64rem) {
-    .content {
-      justify-content: space-between;
-    }
-  }
-
-  /* At least as high as the header. */
-  @media (min-width: 40rem) {
+    /* At least as high as the header. */
     .content {
       padding-block: calc(1.5 * var(--unit));
     }
-  }
 
-  /* Centers the text in what main leaves of the viewport. */
-  @supports (height: round(down, 3px, 2px)) {
-    @media (min-width: 40rem) {
+    /* Centers the text in what main leaves of the viewport. */
+    @supports (height: round(down, 3px, 2px)) {
       footer {
         display: flex;
         flex: 1;
         flex-direction: column;
         justify-content: center;
       }
+    }
+  }
+
+  @media (width >= 64rem) {
+    .content {
+      justify-content: space-between;
     }
   }
 </style>

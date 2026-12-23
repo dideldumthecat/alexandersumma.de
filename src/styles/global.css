@@ -42,7 +42,6 @@
 
   --unit: 1.5rem;
 
-  --font-size-small: 0.875rem;
   --font-size-body: 1rem;
   --font-size-name: 1.125rem;
   --font-size-section: 1.375rem;
@@ -66,7 +65,8 @@
   --line-height-title: calc(3 * var(--unit));
   --lead-measure: 36em;
 
-  /* Resulting height of the header, for scroll padding. */
+  /* Height of the header: for the scroll padding, and for the room main leaves to the footer,
+     which it takes to be as high. */
   --header-height: calc(3 * var(--unit));
 
   /* Header: between language link and theme toggle, between the tools and the name, and
@@ -75,6 +75,9 @@
   --header-name-gap: 1rem;
   --header-photo-gap: 0.5rem;
   --portrait-size: 2.5rem;
+
+  /* Color changes on hover and focus. */
+  --transition-duration: 150ms;
 
   --card-padding: var(--unit);
 
@@ -114,7 +117,7 @@
   }
 }
 
-@media (min-width: 40rem) {
+@media (width >= 40rem) {
   :root {
     --font-size-name: 1.375rem;
     /* 9.1 rather than 9: at 40rem the heading must not get smaller than below. */
@@ -133,7 +136,7 @@
   }
 }
 
-@media (min-width: 64rem) {
+@media (width >= 64rem) {
   :root {
     --font-size-lead: max(1.125rem, var(--font-size-hero) * 11 / 42);
     --line-height-h1: calc(4 * var(--unit));
@@ -209,6 +212,14 @@ body {
   font-size: var(--font-size-body);
   line-height: var(--line-height-text);
 
+  /* Below 40rem a short page ends on a whole unit, so the footer stays on the grid without
+     scrolling. */
+  @supports (height: round(down, 3px, 2px)) {
+    @media (width < 40rem) {
+      min-height: round(down, 100vh, var(--unit));
+    }
+  }
+
   /* Dot grid: one dot per unit, starting at the left content edge and the page top. */
   &::before,
   &::after {
@@ -249,39 +260,25 @@ body {
   }
 }
 
-/* Ends a short page on a whole unit, so the footer stays on the grid without scrolling. */
-@supports (height: round(down, 3px, 2px)) {
-  body {
-    min-height: round(down, 100vh, var(--unit));
-  }
-}
-
-/* A flow root, so that the margin of the first child does not move main itself. */
 main {
-  display: flow-root;
   flex: 1;
-}
 
-/* From 40rem up main ends on a whole unit and the footer takes the rest of the viewport. It
-   counts a footer as high as the header. */
-@supports (height: round(down, 3px, 2px)) {
-  @media (min-width: 40rem) {
-    body {
-      min-height: 100vh;
-    }
+  /* A flow root, so that the margin of the first child does not move main itself. */
+  @media (width < 40rem) {
+    display: flow-root;
+  }
 
-    main {
+  /* A column, so that an auto margin can push content to the bottom. */
+  @media (width >= 40rem) {
+    display: flex;
+    flex-direction: column;
+
+    /* main ends on a whole unit and the footer takes the rest of the viewport. It counts a
+       footer as high as the header. */
+    @supports (height: round(down, 3px, 2px)) {
       flex: none;
       min-height: round(down, 100vh - 2 * var(--header-height), var(--unit));
     }
-  }
-}
-
-/* A column, so that an auto margin can push content to the bottom. */
-@media (min-width: 40rem) {
-  main {
-    display: flex;
-    flex-direction: column;
   }
 }
 
@@ -308,17 +305,18 @@ a {
     color: var(--color-text-strong);
     text-decoration: underline;
   }
+}
 
-  &:focus-visible {
-    outline: 2px solid var(--color-text-strong);
-    outline-offset: 2px;
-  }
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-text-strong);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   a {
     transition:
-      color 150ms,
-      outline-color 150ms;
+      color var(--transition-duration),
+      outline-color var(--transition-duration);
   }
 }

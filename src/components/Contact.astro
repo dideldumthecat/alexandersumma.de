@@ -120,14 +120,14 @@ const { href: dial, label: phoneLabel } = phone(lang);
     list-style: none;
   }
 
-  @container (min-width: 25.5rem) {
+  @container (width >= 25.5rem) {
     ul {
       grid-template-columns: 1fr 1fr;
     }
   }
 
   @supports (width: round(down, 3px, 2px)) {
-    @container (min-width: 25.5rem) {
+    @container (width >= 25.5rem) {
       ul {
         grid-template-columns: repeat(
           2,
@@ -186,7 +186,7 @@ const { href: dial, label: phoneLabel } = phone(lang);
   }
 
   /* Only enlarged text gets narrower than this; there the number may wrap. */
-  @container (min-width: 10rem) {
+  @container (width >= 10rem) {
     .phone {
       white-space: nowrap;
     }
@@ -195,9 +195,9 @@ const { href: dial, label: phoneLabel } = phone(lang);
   @media (prefers-reduced-motion: no-preference) {
     a {
       transition:
-        color 150ms,
-        background-color 150ms,
-        outline-color 150ms;
+        color var(--transition-duration),
+        background-color var(--transition-duration),
+        outline-color var(--transition-duration);
     }
   }
 </style>

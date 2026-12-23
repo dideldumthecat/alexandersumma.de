@@ -72,11 +72,6 @@ const { lang, route } = Astro.props;
     padding-block: var(--space-1);
   }
 
-  .identity {
-    display: flex;
-    align-items: center;
-  }
-
   /* The drawn chevron spans 68 to 172 of the 256 icon units of its box. Its left edge sits
      on the content edge, from 64rem up its center. */
   .back {
@@ -101,6 +96,8 @@ const { lang, route } = Astro.props;
   }
 
   .identity {
+    display: flex;
+    align-items: center;
     min-width: 0;
     /* Keeps the header 3 units high below 40rem, where the photo is smaller. */
     min-height: var(--space-2);

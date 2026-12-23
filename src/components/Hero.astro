@@ -115,7 +115,7 @@ const [leadStart, leadEnd] = copy[lang].lead.split('*');
 
     @supports (width: round(down, 3px, 2px)) {
       .lead {
-        max-width: round(down, var(--lead-measure), 1.5rem);
+        max-width: round(down, var(--lead-measure), var(--unit));
       }
     }
   }
