@@ -1,6 +1,7 @@
 ---
 import Contact from '../components/Contact.astro';
 import Hero from '../components/Hero.astro';
+import LegalText from '../components/LegalText.astro';
 import { copy } from '../copy';
 import Base from '../layouts/Base.astro';
 import { langs, routes, type Lang, type RouteId } from '../routes';
@@ -29,13 +30,16 @@ const { lang, route } = Astro.props;
       <Contact lang={lang} />
     </>
   ) : (
-    <h1>{copy[lang].pages[route].heading}</h1>
+    <>
+      <h1>{copy[lang].pages[route].heading}</h1>
+      <LegalText lang={lang} route={route} />
+    </>
   )}
 </Base>
 
 <style>
   h1 {
-    margin: var(--content-space) 0 var(--space-4);
+    margin: var(--content-space) 0 0;
     color: var(--color-text-strong);
     font-family: var(--font-display);
     font-size: var(--font-size-title);

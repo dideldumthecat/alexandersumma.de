@@ -1,0 +1,29 @@
+---
+import { contact, site } from '../config';
+import { phone } from '../phone';
+import type { Lang } from '../routes';
+
+interface Props {
+  lang: Lang;
+  text: string;
+}
+
+const { lang, text } = Astro.props;
+const tel = phone(lang);
+// Keeps abbreviations together with what follows them.
+const parts = text
+  .replace(/(§|Art\.|Abs\.|Nr\.|lit\.|no\.) /g, '$1\u00a0')
+  .replace(/z\. B\./g, 'z.\u00a0B.')
+  // Tokens, strong text and literal email addresses end up at the odd indexes.
+  .split(/(\{\w+\}|\*\*[^*]+\*\*|[\w.-]+@[\w-]+(?:\.[\w-]+)+)/);
+---
+
+{parts.map((part, i) => {
+  if (i % 2 === 0) return part;
+  if (part === '{name}') return site.name;
+  if (part === '{address}') return contact.address.map((line, j) => [j > 0 && <br />, line]);
+  if (part === '{phone}') return <a href={tel.href}>{tel.label}</a>;
+  if (part.startsWith('**')) return <strong>{part.slice(2, -2)}</strong>;
+  const email = part === '{email}' ? contact.email : part;
+  return <a href={`mailto:${email}`}>{email}</a>;
+})}

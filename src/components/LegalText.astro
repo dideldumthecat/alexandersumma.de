@@ -1,0 +1,81 @@
+---
+import { contact } from '../config';
+import { copy } from '../copy';
+import type { Lang, RouteId } from '../routes';
+import LegalInline from './LegalInline.astro';
+
+interface Props {
+  lang: Lang;
+  route: Exclude<RouteId, 'home'>;
+}
+
+const { lang, route } = Astro.props;
+---
+
+<div class="legal">
+  {copy[lang].legal[route].map(({ heading, blocks }) => (
+    <section>
+      <h2>
+        <LegalInline lang={lang} text={heading} />
+      </h2>
+      {blocks.map((block) =>
+        typeof block === 'string' ? (
+          <p>
+            <LegalInline lang={lang} text={block} />
+          </p>
+        ) : (
+          <address>
+            {block
+              .filter((line) => contact.phone || !line.includes('{phone}'))
+              .map((line, i) => [i > 0 && <br />, <LegalInline lang={lang} text={line} />])}
+          </address>
+        ),
+      )}
+    </section>
+  ))}
+</div>
+
+<style>
+  .legal {
+    max-width: calc(24 * var(--unit));
+    overflow-wrap: anywhere;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+  }
+
+  /* Below 40rem the tools below already keep this distance. */
+  @media (width >= 40rem) {
+    .legal {
+      padding-bottom: var(--space-2);
+    }
+  }
+
+  h2 {
+    margin: var(--space-2) 0 var(--space-1);
+    color: var(--color-text-strong);
+    font-family: var(--font-display);
+    font-size: var(--font-size-section);
+    font-weight: 600;
+    line-height: var(--line-height-text);
+  }
+
+  p,
+  address {
+    margin: var(--space-1) 0 0;
+    font-style: normal;
+  }
+
+  h2 + p,
+  h2 + address {
+    margin-top: 0;
+  }
+
+  /* The body font is loaded up to this weight. */
+  .legal :global(strong) {
+    font-weight: 500;
+  }
+
+  .legal :global(a) {
+    text-decoration: underline;
+  }
+</style>

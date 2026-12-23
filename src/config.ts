@@ -3,6 +3,8 @@ export const site = {
 };
 
 export const contact = {
+  // One entry per line.
+  address: ['Cunostr. 8', '60388 Frankfurt am Main'],
   email: 'info@alexandersumma.de',
   linkedin: 'https://www.linkedin.com/in/alexander-summa',
   github: 'https://github.com/dideldumthecat',

@@ -1,6 +1,65 @@
 import type { Copy } from './de';
 
+const legal: Copy['legal'] = {
+  legalNotice: [
+    {
+      heading: 'Information pursuant to Section 5 DDG (German Digital Services Act)',
+      blocks: [['{name}', '{address}', 'Germany']],
+    },
+    { heading: 'Contact', blocks: [['Email: {email}', 'Phone: {phone}']] },
+  ],
+  privacy: [
+    {
+      heading: '1. Controller',
+      blocks: [['{name}', '{address}', 'Germany', 'Email: {email}', 'Phone: {phone}']],
+    },
+    {
+      heading: '2. In short',
+      blocks: [
+        'This website sets no cookies, embeds no third-party services and has no contact form. Fonts and images are loaded from its own web space.',
+      ],
+    },
+    {
+      heading: '3. Hosting and server log files',
+      blocks: [
+        'The website is hosted by IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Germany. IONOS processes the data on my behalf (Art. 28 GDPR).',
+        'When you visit, your IP address is processed technically in order to deliver the page. In the log files it appears only in anonymised form. The following is also logged: requested page or file, time, referrer, browser, operating system and device type. The purpose is secure and error-free operation. The legal basis is Art. 6(1)(f) GDPR. Log data is kept for no longer than 8 weeks.',
+        'IONOS also uses this data to produce access statistics without cookies, which do not allow individuals to be identified.',
+      ],
+    },
+    {
+      heading: '4. Contact by email and phone',
+      blocks: [
+        'If you email me, call me or leave a message on the answering machine, I process your details (e.g. name, email address, phone number, content of the message) to handle your enquiry. The legal basis is Art. 6(1)(b) GDPR if it concerns a contract or steps prior to one, otherwise Art. 6(1)(f) GDPR (answering enquiries). Emails are received and stored via IONOS.',
+        'I delete the data once the matter is settled, unless statutory retention periods require otherwise.',
+      ],
+    },
+    {
+      heading: '5. Colour scheme',
+      blocks: [
+        'If you switch between the light and dark colour scheme, your browser stores the choice for the current browser session in this tab (session storage). It is not sent to me and is deleted when you close the tab. Storing it is necessary for the function you requested (Section 25(2) no. 2 TDDDG).',
+      ],
+    },
+    {
+      heading: '6. Links to other websites',
+      blocks: [
+        "Links to LinkedIn and GitHub are plain links. No data is transferred until you click them. The respective provider's privacy policy then applies.",
+      ],
+    },
+    {
+      heading: '7. Your rights',
+      blocks: [
+        'You have the right of access, rectification, erasure, restriction of processing and data portability (Art. 15 to 18 and 20 GDPR).',
+        '**Right to object:** You may object, on grounds relating to your particular situation, to processing based on Art. 6(1)(f) GDPR (Art. 21 GDPR). I will then stop processing the data unless there are compelling legitimate grounds or the processing serves legal claims.',
+        'You also have the right to lodge a complaint with a supervisory authority, for example the Hessian Commissioner for Data Protection and Freedom of Information, Postfach 3163, 65021 Wiesbaden, Germany, poststelle@datenschutz.hessen.de.',
+        'Last updated: December 2026',
+      ],
+    },
+  ],
+};
+
 export const en: Copy = {
+  legal,
   pages: {
     home: { title: 'Alexander Summa', heading: 'Development x Design' },
     legalNotice: { title: 'Imprint – Alexander Summa', heading: 'Imprint' },
