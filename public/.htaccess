@@ -1,0 +1,5 @@
+ErrorDocument 404 /404.html
+
+<If "%{REQUEST_URI} =~ m#^/en/#">
+  ErrorDocument 404 /en/404.html
+</If>

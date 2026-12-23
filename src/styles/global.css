@@ -48,6 +48,7 @@
   --font-size-subsection: 1.125rem;
   --font-size-title: clamp(1.75rem, 1.25rem + 2vw, 3.5rem);
   --font-size-button: 1.0625rem;
+  --font-size-emoticon: 6rem;
   /* From 40rem up the hero and card title sizes follow this one. */
   --font-size-hero: clamp(3rem, 0.4rem + 6.5vw, 5.25rem);
   /* Below 40rem: relative to the hero, so that the longest word spans its width. */
@@ -63,6 +64,7 @@
   --line-height-lead: var(--unit);
   --line-height-heading: calc(2 * var(--unit));
   --line-height-title: calc(3 * var(--unit));
+  --line-height-emoticon: calc(6 * var(--unit));
   --lead-measure: 36em;
 
   /* Height of the header: for the scroll padding, and for the room main leaves to the footer,
@@ -120,6 +122,8 @@
 @media (width >= 40rem) {
   :root {
     --font-size-name: 1.375rem;
+    --font-size-emoticon: 10rem;
+    --line-height-emoticon: calc(8 * var(--unit));
     /* 9.1 rather than 9: at 40rem the heading must not get smaller than below. */
     --font-size-h1: min(var(--font-size-hero), 9.1cqi);
     --font-size-subline: max(1.375rem, var(--font-size-hero) * 3 / 7);

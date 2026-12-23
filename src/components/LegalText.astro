@@ -6,7 +6,7 @@ import LegalInline from './LegalInline.astro';
 
 interface Props {
   lang: Lang;
-  route: Exclude<RouteId, 'home'>;
+  route: Exclude<RouteId, 'home' | 'notFound'>;
 }
 
 const { lang, route } = Astro.props;

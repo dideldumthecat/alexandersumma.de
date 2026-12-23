@@ -2,6 +2,7 @@
 import Contact from '../components/Contact.astro';
 import Hero from '../components/Hero.astro';
 import LegalText from '../components/LegalText.astro';
+import NotFound from '../components/NotFound.astro';
 import { copy } from '../copy';
 import Base from '../layouts/Base.astro';
 import { langs, routes, type Lang, type RouteId } from '../routes';
@@ -9,7 +10,7 @@ import { langs, routes, type Lang, type RouteId } from '../routes';
 export function getStaticPaths() {
   return (Object.keys(routes) as RouteId[]).flatMap((route) =>
     langs.map((lang) => ({
-      params: { path: routes[route][lang].slice(1, -1) || undefined },
+      params: { path: routes[route][lang].slice(1).replace(/\/$|\.html$/, '') || undefined },
       props: { lang, route },
     })),
   );
@@ -29,6 +30,8 @@ const { lang, route } = Astro.props;
       <Hero lang={lang} />
       <Contact lang={lang} />
     </>
+  ) : route === 'notFound' ? (
+    <NotFound lang={lang} />
   ) : (
     <>
       <h1>{copy[lang].pages[route].heading}</h1>

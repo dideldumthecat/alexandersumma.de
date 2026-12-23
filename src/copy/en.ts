@@ -66,6 +66,10 @@ export const en: Copy = {
     home: { title: 'Alexander Summa', heading: 'Development x Design' },
     legalNotice: { title: 'Imprint – Alexander Summa', heading: 'Imprint' },
     privacy: { title: 'Privacy Policy – Alexander Summa', heading: 'Privacy Policy' },
+    notFound: {
+      title: '404: Page not found – Alexander Summa',
+      heading: 'Sorry, nothing to see here.',
+    },
   },
   social: {
     title: 'Alexander Summa – Development × Design',
@@ -82,6 +86,7 @@ export const en: Copy = {
   getInTouch: 'Get in touch:',
   writeEmail: 'Write an email',
   call: 'Call',
+  notFound: { text: '404: Page not found', homeLink: 'Back to home' },
   toggleTheme: 'Dark Mode',
   otherLanguage: 'Deutsch',
   homeLink: 'Home',

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { copy } from '../src/copy';
 import { routes } from '../src/routes';
 import { expectOnGrid } from './grid';
-import { allPages, enlargeText, horizontalOverflow, tabKey } from './helpers';
+import { allPages, enlargeText, horizontalOverflow, tabKey, unit } from './helpers';
 
 for (const { route, path, lang, other } of allPages) {
   test.describe(`${path} (${lang})`, () => {
@@ -19,7 +19,7 @@ for (const { route, path, lang, other } of allPages) {
       expect(errors).toEqual([]);
     });
 
-    test('is indexable only if it is not a legal page', async ({ page }) => {
+    test('is indexable only if it is the start page', async ({ page }) => {
       await page.goto(path);
       await expect(page.locator('meta[name="robots"][content="noindex"]')).toHaveCount(
         route === 'home' ? 0 : 1,
@@ -105,6 +105,18 @@ for (const { route, path, lang, other } of allPages) {
         await expect(page).toHaveURL(href);
       }
     });
+
+    if (route === 'notFound') {
+      test('links back to the start page with a tap area of 2 units', async ({ page }) => {
+        await page.goto(path);
+        const link = page
+          .getByRole('main')
+          .getByRole('link', { name: copy[lang].notFound.homeLink });
+        expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(2 * (await unit(page)));
+        await link.click();
+        await expect(page).toHaveURL(routes.home[lang]);
+      });
+    }
 
     test.describe('without JavaScript', () => {
       test.use({ javaScriptEnabled: false });

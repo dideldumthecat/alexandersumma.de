@@ -14,7 +14,7 @@
     "lint": "eslint .",
     "check": "astro check",
     "validate:html": "html-validate dist",
-    "validate:links": "linkinator dist --recurse --check-fragments --skip \"^https?://(?!localhost|127\\.0\\.0\\.1)\"",
+    "validate:links": "linkinator index.html 404.html en/404.html --server-root dist --recurse --check-fragments --skip \"^https?://(?!localhost|127\\.0\\.0\\.1)\"",
     "test": "playwright test",
     "verify": "npm run format:check && npm run lint && npm run check && npm run build && npm run validate:html && npm run validate:links && npm run test",
     "verify:quick": "npm run format:check && npm run lint && npm run check && npm run build && npm run validate:html && npm run validate:links && npm run test -- --project=chromium"

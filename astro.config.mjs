@@ -1,4 +1,5 @@
 import { defineConfig, fontProviders } from 'astro/config';
+import { rename, rmdir } from 'node:fs/promises';
 
 // Browser floor: Chrome 111, Safari 16.4, Firefox 128 (lightningcss encodes major << 16 | minor << 8).
 const targets = {
@@ -22,9 +23,21 @@ const localFont = (name, cssVariable, file, weights, overrides) => ({
   },
 });
 
+// Astro writes only the root 404 page as a flat file; this does the same for the English one.
+const flatEnglish404 = {
+  name: 'flat-english-404',
+  hooks: {
+    'astro:build:done': async ({ dir }) => {
+      await rename(new URL('en/404/index.html', dir), new URL('en/404.html', dir));
+      await rmdir(new URL('en/404/', dir));
+    },
+  },
+};
+
 export default defineConfig({
   site: 'https://www.alexandersumma.de',
   output: 'static',
+  integrations: [flatEnglish404],
   fonts: [
     // Its fallback faces are in global.css: Astro's synthesize weight 600 from a regular font,
     // which is too wide.

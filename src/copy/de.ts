@@ -66,6 +66,10 @@ export const de = {
     home: { title: 'Alexander Summa', heading: 'Development x Design' },
     legalNotice: { title: 'Impressum – Alexander Summa', heading: 'Impressum' },
     privacy: { title: 'Datenschutz – Alexander Summa', heading: 'Datenschutz' },
+    notFound: {
+      title: '404: Seite nicht gefunden – Alexander Summa',
+      heading: 'Hier gibt’s leider nix zu sehen.',
+    },
   },
   social: {
     title: 'Alexander Summa – Development × Design',
@@ -82,6 +86,7 @@ export const de = {
   getInTouch: 'Kontakt aufnehmen:',
   writeEmail: 'E-Mail schreiben',
   call: 'Anrufen',
+  notFound: { text: '404: Seite nicht gefunden', homeLink: 'Zur Startseite' },
   toggleTheme: 'Dark Mode',
   otherLanguage: 'English',
   homeLink: 'Startseite',
