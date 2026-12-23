@@ -3,3 +3,22 @@ ErrorDocument 404 /404.html
 <If "%{REQUEST_URI} =~ m#^/en/#">
   ErrorDocument 404 /en/404.html
 </If>
+
+# One hop to https://www for the bare domain and for http on www. Other hosts are left alone.
+RewriteEngine On
+RewriteCond %{THE_REQUEST} !\s/\.well-known/acme-challenge/
+RewriteCond "%{HTTPS} %{HTTP_HOST}" "^(\S+ alexandersumma\.de|off www\.alexandersumma\.de)\.?(:\d+)?$" [NC]
+RewriteRule ^ https://www.alexandersumma.de%{REQUEST_URI} [R=301,L]
+
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Content-Security-Policy "frame-ancestors 'none'"
+
+<FilesMatch "\.html$">
+  Header set Cache-Control "no-cache"
+</FilesMatch>
+
+# The file names under /_astro/ contain a hash of their content.
+<If "%{REQUEST_URI} =~ m#^/_astro/#">
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</If>

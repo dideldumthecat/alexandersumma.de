@@ -6,7 +6,7 @@ import ThemeScript from '../components/ThemeScript.astro';
 import Tools from '../components/Tools.astro';
 import { site, themeColors } from '../config';
 import { copy } from '../copy';
-import { routes, type Lang, type RouteId } from '../routes';
+import { homeAlternates, routes, type Lang, type RouteId } from '../routes';
 import '../styles/global.css';
 
 interface Props {
@@ -33,6 +33,10 @@ const absolute = (path: string) => new URL(path, Astro.site).href;
     {route === 'home' && (
       <>
         <meta name="description" content={social.description} />
+        <link rel="canonical" href={absolute(routes.home[lang])} />
+        {homeAlternates.map(({ hreflang, path }) => (
+          <link rel="alternate" hreflang={hreflang} href={absolute(path)} />
+        ))}
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content={site.name} />
         <meta property="og:title" content={social.title} />

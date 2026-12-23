@@ -1,8 +1,30 @@
 import { expect, test } from '@playwright/test';
 import { copy } from '../src/copy';
-import { routes } from '../src/routes';
+import { langs, routes } from '../src/routes';
 import { expectOnGrid } from './grid';
 import { allPages, enlargeText, horizontalOverflow, tabKey, unit } from './helpers';
+
+const origin = 'https://www.alexandersumma.de';
+const alternates = [
+  ['de', origin + routes.home.de],
+  ['en', origin + routes.home.en],
+  ['x-default', origin + routes.home.de],
+];
+
+test('serves a sitemap of the start pages and a robots.txt that names it', async ({ request }) => {
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const urls = sitemap.split('<url>').slice(1);
+  expect(urls.map((url) => /<loc>(.*)<\/loc>/.exec(url)?.[1])).toEqual(
+    langs.map((lang) => origin + routes.home[lang]),
+  );
+  for (const url of urls) {
+    const links = [...url.matchAll(/hreflang="(.*?)" href="(.*?)"/g)];
+    expect(links.map(([, hreflang, href]) => [hreflang, href])).toEqual(alternates);
+  }
+
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toBe(`User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
+});
 
 for (const { route, path, lang, other } of allPages) {
   test.describe(`${path} (${lang})`, () => {
@@ -24,6 +46,17 @@ for (const { route, path, lang, other } of allPages) {
       await expect(page.locator('meta[name="robots"][content="noindex"]')).toHaveCount(
         route === 'home' ? 0 : 1,
       );
+
+      const hrefs = (selector: string) =>
+        page
+          .locator(selector)
+          .evaluateAll((links) =>
+            links.map((a) => [a.getAttribute('hreflang'), a.getAttribute('href')]),
+          );
+      expect(await hrefs('link[rel="canonical"]')).toEqual(
+        route === 'home' ? [[null, origin + path]] : [],
+      );
+      expect(await hrefs('link[rel="alternate"]')).toEqual(route === 'home' ? alternates : []);
     });
 
     test('makes no request outside the local origin and runs only the theme script', async ({
