@@ -67,6 +67,14 @@ export const en: Copy = {
     legalNotice: { title: 'Imprint – Alexander Summa', heading: 'Imprint' },
     privacy: { title: 'Privacy Policy – Alexander Summa', heading: 'Privacy Policy' },
   },
+  social: {
+    title: 'Alexander Summa – Development × Design',
+    description:
+      'Concept, design, development and hosting for websites, web applications and apps. Good UI/UX included.',
+    imageAlt:
+      'Development × Design. Planning a web project? Count me in! Alexander Summa, www.alexandersumma.de',
+    locale: 'en_US',
+  },
   tagline: ['Planning a web project?', 'Count me in!'],
   lead: 'Concept, design, development and hosting for websites, web applications and apps. Good UI/UX included. *',
   footnote: '* Now and then I also make a logo or an icon\u00a0;\u2060-\u2060)',

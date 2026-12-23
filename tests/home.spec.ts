@@ -41,6 +41,21 @@ for (const lang of langs) {
       });
     }
 
+    test('serves every linked icon and the sharing image', async ({ page, request }) => {
+      await page.goto(path);
+      const hrefs = await page
+        .locator('link[rel$="icon"]')
+        .evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
+      expect(hrefs).toHaveLength(3);
+      for (const href of hrefs) expect((await request.get(href)).status(), href).toBe(200);
+
+      // The URL is absolute on the live site, so only its path is requested here.
+      const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+      const { pathname } = new URL(image!);
+      expect(pathname).toBe(`/og-${lang}.png`);
+      expect((await request.get(pathname)).status(), pathname).toBe(200);
+    });
+
     test('names the heading including the drawn x', async ({ page }) => {
       await page.goto(path);
       await expect(
