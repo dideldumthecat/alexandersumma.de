@@ -4,7 +4,7 @@ Static, bilingual (DE/EN) one-page business card built with Astro. Deployed as p
 
 ## Requirements
 
-- Node 24.13.0 (see `.nvmrc`; Astro needs an even Node version >= 22.23.4)
+- Node 26.15.1 or a newer 26 release (see `.nvmrc` and `engines` in `package.json`)
 - npm
 
 ## Commands

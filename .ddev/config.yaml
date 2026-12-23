@@ -13,7 +13,7 @@ omit_containers: [db]
 use_dns_when_possible: true
 composer_version: "2"
 web_environment: []
-nodejs_version: "24"
+nodejs_version: "26"
 corepack_enable: false
 
 # Key features of DDEV's config.yaml:
