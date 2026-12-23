@@ -113,6 +113,16 @@ for (const { route, path, lang, other } of allPages) {
         route === 'home' ? [[null, origin + path]] : [],
       );
       expect(await hrefs('link[rel="alternate"]')).toEqual(route === 'home' ? alternates : []);
+
+      const jsonLd = await page.locator('script[type="application/ld+json"]').allTextContents();
+      expect(jsonLd).toHaveLength(route === 'home' ? 1 : 0);
+      if (route === 'home') {
+        const graph = JSON.parse(jsonLd[0]!)['@graph'];
+        expect(graph).toMatchObject([
+          { '@type': 'WebSite', publisher: { '@id': graph[1]['@id'] } },
+          { '@type': 'Person', ...copy[lang].structuredData },
+        ]);
+      }
     });
 
     test('makes no request outside the local origin and runs only the theme script', async ({
@@ -127,7 +137,7 @@ for (const { route, path, lang, other } of allPages) {
 
       expect(requests.filter((r) => !r.url.startsWith(`${baseURL}/`))).toEqual([]);
       expect(requests.filter((r) => r.type === 'script')).toEqual([]);
-      await expect(page.locator('script')).toHaveCount(1);
+      await expect(page.locator('script:not([type="application/ld+json"])')).toHaveCount(1);
       await expect(page.locator('script[data-theme-script]:not([src])')).toHaveCount(1);
     });
 

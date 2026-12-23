@@ -37,7 +37,8 @@ const flatEnglish404 = {
 };
 
 // Astro neither hashes `is:inline` scripts nor puts its policy first in the head. The theme script
-// is the only script, so its hash, taken from the built page, is the whole `script-src`.
+// is the only script that runs, so its hash, taken from the built page, is the whole `script-src`.
+// JSON-LD blocks are data, which the policy does not govern.
 const finishCsp = {
   name: 'finish-csp',
   hooks: {
@@ -47,7 +48,9 @@ const finishCsp = {
         const file = `${root}/${name}`;
         const html = await readFile(file, 'utf8');
         const [policy] = html.match(/<meta http-equiv="content-security-policy"[^>]*>/) ?? [];
-        const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+        const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].filter(
+          ([, attributes]) => !/\stype="application\/ld\+json"/.test(attributes),
+        );
         const charset = '<meta charset="utf-8">';
         if (
           !policy ||

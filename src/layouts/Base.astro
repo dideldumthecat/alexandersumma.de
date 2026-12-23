@@ -8,9 +8,9 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import ThemeScript from '../components/ThemeScript.astro';
 import Tools from '../components/Tools.astro';
-import { site, themeColors } from '../config';
+import { contact, site, themeColors } from '../config';
 import { copy } from '../copy';
-import { homeAlternates, routes, type Lang, type RouteId } from '../routes';
+import { homeAlternates, langs, routes, type Lang, type RouteId } from '../routes';
 import '../styles/global.css';
 
 interface Props {
@@ -19,9 +19,43 @@ interface Props {
 }
 
 const { lang, route } = Astro.props;
-const { social } = copy[lang];
+const { social, structuredData } = copy[lang];
 const absolute = (path: string) => new URL(path, Astro.site).href;
 const ogImage = { de: ogDe, en: ogEn }[lang];
+
+const root = absolute('/');
+const person = { '@id': `${root}#person` };
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${root}#website`,
+      url: root,
+      name: site.name,
+      inLanguage: langs,
+      publisher: person,
+    },
+    {
+      '@type': 'Person',
+      ...person,
+      name: site.name,
+      url: root,
+      jobTitle: structuredData.jobTitle,
+      email: contact.email,
+      // Left out of the JSON without a number.
+      telephone: contact.phone.replace(/\s/g, '') || undefined,
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Frankfurt am Main',
+        addressCountry: 'DE',
+      },
+      knowsAbout: structuredData.knowsAbout,
+      sameAs: [contact.linkedin, contact.github],
+    },
+  ],
+  // Without a `<`, no value can close the script element.
+}).replaceAll('<', '\\u003c');
 ---
 
 <!doctype html>
@@ -57,6 +91,7 @@ const ogImage = { de: ogDe, en: ogEn }[lang];
         <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content={social.imageAlt} />
         <meta name="twitter:card" content="summary_large_image" />
+        <script is:inline type="application/ld+json" set:html={jsonLd} />
       </>
     )}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />

@@ -63,7 +63,10 @@ const legal: Copy['legal'] = {
 export const en: Copy = {
   legal,
   pages: {
-    home: { title: 'Alexander Summa', heading: 'Development x Design' },
+    home: {
+      title: 'Alexander Summa – Web Development & Design in Frankfurt',
+      heading: 'Development x Design',
+    },
     legalNotice: { title: 'Imprint – Alexander Summa', heading: 'Imprint' },
     privacy: { title: 'Privacy Policy – Alexander Summa', heading: 'Privacy Policy' },
     notFound: {
@@ -78,6 +81,10 @@ export const en: Copy = {
     imageAlt:
       'Development × Design. Planning a web project? Count me in! Alexander Summa, www.alexandersumma.de',
     locale: 'en_US',
+  },
+  structuredData: {
+    jobTitle: 'Web Developer & Designer',
+    knowsAbout: ['Web development', 'Web design', 'UI/UX design', 'Web applications', 'Apps'],
   },
   tagline: ['Planning a web project?', 'Count me in!'],
   lead: 'Concept, design, development and hosting for websites, web applications and apps. Good UI/UX included. *',

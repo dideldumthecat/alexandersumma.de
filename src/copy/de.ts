@@ -63,7 +63,10 @@ const legal: Record<'legalNotice' | 'privacy', LegalSection[]> = {
 export const de = {
   legal,
   pages: {
-    home: { title: 'Alexander Summa', heading: 'Development x Design' },
+    home: {
+      title: 'Alexander Summa – Webentwicklung & Design in Frankfurt',
+      heading: 'Development x Design',
+    },
     legalNotice: { title: 'Impressum – Alexander Summa', heading: 'Impressum' },
     privacy: { title: 'Datenschutz – Alexander Summa', heading: 'Datenschutz' },
     notFound: {
@@ -78,6 +81,10 @@ export const de = {
     imageAlt:
       'Development × Design. Web-Projekt geplant? Bin ich dabei! Alexander Summa, www.alexandersumma.de',
     locale: 'de_DE',
+  },
+  structuredData: {
+    jobTitle: 'Webentwickler & Designer',
+    knowsAbout: ['Webentwicklung', 'Webdesign', 'UI/UX-Design', 'Webanwendungen', 'Apps'],
   },
   tagline: ['Web-Projekt geplant?', 'Bin ich dabei!'],
   lead: 'Konzept, Design, Umsetzung und Betrieb von Websites, Webanwendungen und Apps. Gutes UI/UX inklusive. *',
