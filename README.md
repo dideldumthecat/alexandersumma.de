@@ -9,15 +9,22 @@ Static, bilingual (DE/EN) one-page business card built with Astro. Deployed as p
 
 ## Commands
 
-| Command                  | What it does                                                              |
-| ------------------------ | ------------------------------------------------------------------------- |
-| `npm ci`                 | Install dependencies                                                      |
-| `npx playwright install` | Install the Playwright browsers (once)                                    |
-| `npm run dev`            | Start the dev server                                                      |
-| `npm run build`          | Build to `dist/`                                                          |
-| `npm run verify`         | Format check, lint, `astro check`, build, HTML and link validation, tests |
+| Command                  | What it does                                                            |
+| ------------------------ | ----------------------------------------------------------------------- |
+| `npm ci`                 | Install dependencies                                                    |
+| `npx playwright install` | Install the Playwright browsers (once)                                  |
+| `npm run dev`            | Start the dev server                                                    |
+| `npm run build`          | Build to `dist/`                                                        |
+| `npm run validate:html`  | Validate the HTML in `dist/`                                            |
+| `npm run validate:links` | Check the internal links in `dist/`                                     |
+| `npm run verify:quick`   | Format check, lint, `astro check`, build, validation, tests in Chromium |
+| `npm run verify`         | The same, with the tests in all three browsers                          |
 
-CI runs `npm run verify` in the Playwright Docker image; keep the image tag in `.github/workflows/verify.yml` in step with the installed `@playwright/test`.
+CI runs `npm run verify` in the Playwright Docker image.
+
+## Updates
+
+Dependabot opens grouped pull requests once a month, but leaves Playwright alone. Update it by hand in one commit: `npm install -D @playwright/test@<version>` and the image tag in `.github/workflows/verify.yml` to the same version.
 
 ## Local Apache (DDEV)
 
