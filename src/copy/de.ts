@@ -84,7 +84,14 @@ export const de = {
   },
   structuredData: {
     jobTitle: 'Webentwickler & Designer',
-    knowsAbout: ['Webentwicklung', 'Webdesign', 'UI/UX-Design', 'Webanwendungen', 'Apps'],
+    knowsAbout: [
+      'Webentwicklung',
+      'Webdesign',
+      'UI/UX-Design',
+      'Webanwendungen',
+      'App-Entwicklung',
+      'Website-Betrieb',
+    ],
   },
   tagline: ['Web-Projekt geplant?', 'Bin ich dabei!'],
   lead: 'Konzept, Design, Umsetzung und Betrieb von Websites, Webanwendungen und Apps. Gutes UI/UX inklusive. *',

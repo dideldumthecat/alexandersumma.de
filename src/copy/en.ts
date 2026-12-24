@@ -84,7 +84,14 @@ export const en: Copy = {
   },
   structuredData: {
     jobTitle: 'Web Developer & Designer',
-    knowsAbout: ['Web development', 'Web design', 'UI/UX design', 'Web applications', 'Apps'],
+    knowsAbout: [
+      'Web development',
+      'Web design',
+      'UI/UX design',
+      'Web applications',
+      'App development',
+      'Website operations',
+    ],
   },
   tagline: ['Planning a web project?', 'Count me in!'],
   lead: 'Concept, design, development and hosting for websites, web applications and apps. Good UI/UX included. *',
