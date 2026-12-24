@@ -22,6 +22,22 @@ Static, bilingual (DE/EN) one-page business card built with Astro. Deployed as p
 
 CI runs `npm run verify` in the Playwright Docker image.
 
+## Deployment
+
+A push to `main` deploys the verified `dist/` with `rsync`, after the `verify` job has passed. Pull requests only run `verify`.
+
+The GitHub environment `production` needs these secrets:
+
+| Secret        | Content                            |
+| ------------- | ---------------------------------- |
+| `SSH_KEY`     | Private key for the deployment     |
+| `KNOWN_HOSTS` | `known_hosts` entry of the server  |
+| `SSH_HOST`    | Server host name                   |
+| `SSH_USER`    | SSH user name                      |
+| `DEPLOY_PATH` | Absolute path of the target folder |
+
+`rsync` runs with `--delete`: everything else in the target folder is removed.
+
 ## Updates
 
 Dependabot opens grouped pull requests once a month, but leaves Playwright alone. Update it by hand in one commit: `npm install -D @playwright/test@<version>` and the image tag in `.github/workflows/verify.yml` to the same version.
