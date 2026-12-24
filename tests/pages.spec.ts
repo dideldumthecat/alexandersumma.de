@@ -152,6 +152,9 @@ for (const { route, path, lang, other } of allPages) {
         expect(await horizontalOverflow(page)).toBe(0);
         await enlargeText(page);
         expect(await horizontalOverflow(page)).toBe(0);
+        for (const link of await page.locator('a[href^="mailto:"]').all()) {
+          await expect(link).toHaveCSS('hyphens', 'manual');
+        }
       }
     });
 

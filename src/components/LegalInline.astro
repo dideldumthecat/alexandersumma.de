@@ -22,7 +22,12 @@ const parts = text
   if (i % 2 === 0) return part;
   if (part === '{name}') return site.name;
   if (part === '{address}') return contact.address.map((line, j) => [j > 0 && <br />, line]);
-  if (part === '{phone}') return <a href={tel.href}>{tel.label}</a>;
+  if (part === '{phone}')
+    return (
+      <a href={tel.href}>
+        {tel.label.split(/(?<=^\+49\u00a0)/).map((group, i) => [i > 0 && <wbr />, group])}
+      </a>
+    );
   if (part.startsWith('**')) return <strong>{part.slice(2, -2)}</strong>;
   const email = part === '{email}' ? contact.email : part;
   return <a href={`mailto:${email}`}>{email}</a>;

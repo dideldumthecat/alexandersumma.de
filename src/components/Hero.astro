@@ -120,6 +120,14 @@ const [leadStart, leadEnd] = copy[lang].lead.split('*');
     }
   }
 
+  /* Only matches with enlarged text. */
+  @container (width < 13rem) {
+    h1,
+    .lead {
+      hyphens: auto;
+    }
+  }
+
   /* Three lines: the block-level x breaks before and after itself. */
   @media (width < 40rem) {
     .bars {

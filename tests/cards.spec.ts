@@ -39,6 +39,23 @@ for (const lang of langs) {
       });
     }
 
+    test('keeps the side spacing at 320 px when the text is enlarged', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      await page.goto(routes.home[lang]);
+      const spacing = () =>
+        page
+          .locator('.card')
+          .first()
+          .evaluate((card) => ({
+            margin: card.getBoundingClientRect().left,
+            padding: parseFloat(getComputedStyle(card).paddingLeft),
+          }));
+      const before = await spacing();
+      expect(before.padding).toBe(24);
+      await enlargeText(page);
+      expect(await spacing()).toEqual(before);
+    });
+
     test('keeps title and buttons apart at 320 px and 200 % text', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 800 });
       await page.goto(routes.home[lang]);

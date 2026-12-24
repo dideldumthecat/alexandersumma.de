@@ -53,4 +53,11 @@ const { lang, route } = Astro.props;
     line-height: var(--line-height-title);
     overflow-wrap: break-word;
   }
+
+  /* Only matches with enlarged text. */
+  @container (width < 13rem) {
+    h1 {
+      hyphens: auto;
+    }
+  }
 </style>

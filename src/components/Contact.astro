@@ -99,7 +99,7 @@ const { href: dial } = phone(lang);
 
     container-type: inline-size;
     min-width: 0;
-    padding: var(--card-padding);
+    padding: var(--card-padding) var(--card-padding-inline);
     border-radius: var(--radius-card);
     background-color: var(--card-background);
     color: var(--card-text);
@@ -126,6 +126,13 @@ const { href: dial } = phone(lang);
     font-weight: 500;
     line-height: var(--line-height-heading);
     overflow-wrap: anywhere;
+  }
+
+  /* Only matches with enlarged text. */
+  @container (width < 13rem) {
+    h2 {
+      hyphens: auto;
+    }
   }
 
   ul {

@@ -82,6 +82,7 @@
   --transition-duration: 150ms;
 
   --card-padding: var(--unit);
+  --card-padding-inline: var(--card-padding);
 
   --space-1: var(--unit);
   --space-2: calc(2 * var(--unit));
@@ -116,6 +117,15 @@
   :root {
     --font-size-name: 1rem;
     --header-tool-gap: 0.75rem;
+  }
+}
+
+/* Capped against the viewport, as rem grows with the text size and would leave it little room. */
+@media (width < 40rem) {
+  :root {
+    --gutter: min(var(--unit), 7.5vw);
+    --content-step: min(var(--unit), 7.5vw);
+    --card-padding-inline: min(var(--unit), 7.5vw);
   }
 }
 
@@ -172,6 +182,11 @@
 
 html {
   background-color: var(--color-surface);
+}
+
+/* A hyphen at a line break would read as part of the address. */
+a[href^='mailto:'] {
+  hyphens: manual;
 }
 
 /* The header is sticky from this height up; the half unit leaves room for focus outlines. */
