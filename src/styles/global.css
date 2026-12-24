@@ -172,24 +172,6 @@
 
 html {
   background-color: var(--color-surface);
-  cursor: crosshair;
-}
-
-h1,
-h2,
-h3,
-p,
-li,
-address,
-header span.name,
-footer span {
-  cursor: text;
-}
-
-/* Their children inherit it. */
-a,
-button {
-  cursor: pointer;
 }
 
 /* The header is sticky from this height up; the half unit leaves room for focus outlines. */

@@ -1,5 +1,5 @@
-import { expect, test, type Locator } from '@playwright/test';
-import { contact, site } from '../src/config';
+import { expect, test } from '@playwright/test';
+import { contact } from '../src/config';
 import { copy } from '../src/copy';
 import { langs, routes } from '../src/routes';
 import { expectOnGrid, geometryWidths, germanTest } from './grid';
@@ -411,34 +411,3 @@ for (const lang of langs) {
     });
   });
 }
-
-test('shows a crosshair, except over text, links and buttons', async ({ page }) => {
-  /** The cursor of whatever is under the middle of the target. */
-  async function cursorOver(target: Locator) {
-    await target.scrollIntoViewIfNeeded();
-    const box = (await target.boundingBox())!;
-    return page.evaluate(
-      ([x, y]) => getComputedStyle(document.elementFromPoint(x!, y!)!).cursor,
-      [box.x + box.width / 2, box.y + box.height / 2],
-    );
-  }
-
-  await page.goto(routes.home.en);
-  const bottomLeft = await page.evaluate(
-    () => getComputedStyle(document.elementFromPoint(2, innerHeight - 2)!).cursor,
-  );
-  expect(bottomLeft).toBe('crosshair');
-
-  const link = page.locator(`a[href="${contact.linkedin}"]`);
-  const main = page.getByRole('main');
-  expect(await cursorOver(main.getByRole('paragraph').first())).toBe('text');
-  expect(await cursorOver(page.getByRole('contentinfo').getByText(site.name))).toBe('text');
-  expect(await cursorOver(link)).toBe('pointer');
-  expect(await cursorOver(link.locator('svg'))).toBe('pointer');
-  expect(await cursorOver(page.getByRole('banner').getByRole('button'))).toBe('pointer');
-
-  await page.goto(routes.legalNotice.en);
-  expect(
-    await cursorOver(page.getByRole('banner').getByRole('link', { name: site.name }).last()),
-  ).toBe('pointer');
-});
