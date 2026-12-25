@@ -45,10 +45,7 @@ const { href: dial } = phone(lang);
       <h2>{t.getInTouch}</h2>
       <ul>
         <li>
-          <a
-            href={`mailto:${contact.email}?subject=${encodeURIComponent(t.mailSubject)}`}
-            data-subject-link
-          >
+          <a href={`mailto:${contact.email}?subject=${encodeURIComponent(t.mailSubject)}`}>
             <Icon name="envelope" />
             {t.writeEmail}
           </a>
@@ -65,17 +62,6 @@ const { href: dial } = phone(lang);
     </div>
   </div>
 </section>
-
-<script is:inline data-subject-script>
-  {
-    // Puts a random reference code, "[#CODE] ", in front of the mail subject.
-    const alphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-    const random = crypto.getRandomValues(new Uint8Array(4));
-    const code = Array.from(random, (byte) => alphabet[byte % alphabet.length]).join('');
-    const link = document.querySelector('[data-subject-link]');
-    link.href = link.href.replace('subject=', `subject=${encodeURIComponent(`[#${code}] `)}`);
-  }
-</script>
 
 <style>
   @media (width >= 40rem) {

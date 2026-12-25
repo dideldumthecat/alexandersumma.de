@@ -37,8 +37,7 @@ const flatEnglish404 = {
 };
 
 // Astro neither hashes `is:inline` scripts nor puts its policy first in the head. The theme script
-// and the mail subject script are the only scripts that run, so their hashes, taken from the built
-// page, are the whole `script-src`.
+// is the only script that runs, so its hash, taken from the built page, is the whole `script-src`.
 // JSON-LD blocks are data, which the policy does not govern.
 const finishCsp = {
   name: 'finish-csp',
@@ -56,10 +55,10 @@ const finishCsp = {
         if (
           !policy ||
           !html.includes(charset) ||
-          !scripts[0]?.[1].includes('data-theme-script') ||
-          !scripts.slice(1).every(([, attributes]) => attributes.includes('data-subject-script'))
+          scripts.length !== 1 ||
+          !scripts[0][1].includes('data-theme-script')
         ) {
-          throw new Error(`${name}: expected a policy, a charset and only the known scripts`);
+          throw new Error(`${name}: expected a policy, a charset and only the theme script`);
         }
         const hashes = scripts.map(
           ([, , code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`,
