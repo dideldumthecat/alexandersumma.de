@@ -386,6 +386,13 @@ for (const lang of langs) {
             expect(at(120)).toBeGreaterThan(line);
             expect(Math.abs(title.x - at(120) - (at(120) - line))).toBeLessThan(1);
           }
+          if (width >= 40 * 16 && width < 64 * 16) {
+            const link = page
+              .locator('header')
+              .getByRole('link', { name: copy[lang].otherLanguage });
+            const gap = (await link.boundingBox())!.x - (icon.x + icon.width);
+            expect(Math.abs(gap - 2 * (await unit(page)))).toBeLessThan(1);
+          }
           // The tap area reaches a unit from the center in every direction.
           const hit = await back.evaluate(
             (link, reach) => {

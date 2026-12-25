@@ -117,7 +117,7 @@ const { lang, route } = Astro.props;
      next to the name. */
   @media (40rem <= width < 64rem) {
     .back {
-      margin-right: calc(var(--header-tool-gap) - var(--header-name-gap));
+      margin-right: calc(2 * var(--unit) - var(--header-name-gap));
     }
 
     .header-tools {
