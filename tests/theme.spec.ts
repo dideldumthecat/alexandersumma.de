@@ -52,6 +52,7 @@ for (const lang of langs) {
       await expect(toggle).not.toHaveCSS('outline-style', 'none');
       await page.keyboard.press('Enter');
       await expectTheme(page, 'dark');
+      await expect(page.locator('html')).not.toHaveAttribute('data-theme-switching');
 
       await page.reload();
       await expectTheme(page, 'dark');

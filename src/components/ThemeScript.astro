@@ -47,7 +47,11 @@ import { themeColors } from '../config';
     const next = (root.dataset.theme ?? system()) === 'dark' ? 'light' : 'dark';
     // Choosing the system theme means following the system again.
     const choice = next === system() ? null : next;
+    // No transitions until the new theme is painted. Reading the height applies the styles at once.
+    root.dataset.themeSwitching = '';
     apply(choice);
+    void root.offsetHeight;
+    requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.themeSwitching));
     try {
       if (choice) sessionStorage.setItem('theme', choice);
       else sessionStorage.removeItem('theme');
