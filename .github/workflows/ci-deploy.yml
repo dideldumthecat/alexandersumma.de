@@ -1,4 +1,4 @@
-name: Verify
+name: CI and Deploy
 
 on:
   pull_request:

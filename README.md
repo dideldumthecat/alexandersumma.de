@@ -40,7 +40,7 @@ The GitHub environment `production` needs these secrets:
 
 ## Updates
 
-Dependabot opens grouped pull requests once a month, but leaves Playwright alone. Update it by hand in one commit: `npm install -D @playwright/test@<version>` and the image tag in `.github/workflows/verify.yml` to the same version.
+Dependabot opens grouped pull requests once a month, but leaves Playwright alone. Update it by hand in one commit: `npm install -D @playwright/test@<version>` and the image tag in `.github/workflows/ci-deploy.yml` to the same version.
 
 ## Local Apache (DDEV)
 

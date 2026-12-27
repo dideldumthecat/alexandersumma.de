@@ -10,7 +10,7 @@ updates:
         # Major versions come as separate pull requests.
         update-types: [minor, patch]
     ignore:
-      # Updated by hand, together with the image tag in workflows/verify.yml, see the README.
+      # Updated by hand, together with the image tag in workflows/ci-deploy.yml, see the README.
       - dependency-name: '@playwright/test'
       # typescript-eslint does not support the next major yet.
       - dependency-name: 'typescript'
