@@ -4,6 +4,17 @@ ErrorDocument 404 /404.html
   ErrorDocument 404 /en/404.html
 </If>
 
+# Plain text, so that the host's default error pages are never served.
+ErrorDocument 401 "Authentication required"
+ErrorDocument 403 "Permission denied"
+ErrorDocument 500 "Server broken"
+ErrorDocument 503 "Server broken"
+
+# No "300 Multiple Choices" for URLs that resemble an existing file.
+<IfModule mod_speling.c>
+  CheckSpelling Off
+</IfModule>
+
 # One hop to https://www for the bare domain and for http on www. Other hosts are left alone.
 RewriteEngine On
 RewriteCond %{THE_REQUEST} !\s/\.well-known/acme-challenge/
