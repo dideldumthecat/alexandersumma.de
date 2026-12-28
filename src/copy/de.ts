@@ -62,7 +62,10 @@ export const de = {
       heading: 'Development x Design',
     },
     legalNotice: { title: 'Impressum – Alexander Summa', heading: 'Impressum' },
-    privacy: { title: 'Datenschutz – Alexander Summa', heading: 'Datenschutz' },
+    privacy: {
+      title: 'Datenschutzerklärung – Alexander Summa',
+      heading: 'Datenschutz\u00aderklärung',
+    },
     notFound: {
       title: '404: Seite nicht gefunden – Alexander Summa',
       heading: 'Hier gibt’s leider nix zu sehen.',
